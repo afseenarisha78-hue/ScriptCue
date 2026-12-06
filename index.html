@@ -38,9 +38,9 @@ button:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px
  .welcomewrap{min-height:100dvh!important;min-height:100svh!important}
  .welcomewrap{min-height:100dvh!important}
  .welcomecopy{margin-top:.5rem!important;margin-bottom:0!important;flex:1 1 auto!important;display:flex!important;flex-direction:column!important}
- .welcomecopy .heroDemo{margin-top:auto!important;margin-bottom:0!important;padding:1.4rem 0 5rem}
+ .welcomecopy .heroDemo{margin-top:0!important;margin-bottom:0!important;padding:1.4rem 0 5rem}
  .welcomecopy .heroP{font-size:.86rem;line-height:1.5;margin-top:.55rem}
- .welcomecopy .heroBtns{margin-top:1rem}
+ .welcomecopy .heroBtns{margin-top:auto!important;margin-bottom:auto!important;padding:1rem 0}
 }
 @media (prefers-reduced-motion:reduce){.hero,.hero.on,.hero-dim,.hero-tint{transition:none}}
 
@@ -1066,7 +1066,7 @@ function Welcome({onStart}){
  const top=useRef();
  useEffect(()=>{const el=top.current;if(!el)return;const root=document.documentElement;
   const fit=()=>{try{if(!matchMedia('(max-width:767px) and (orientation:portrait)').matches){root.style.removeProperty('--hvh');return}
-   const b=el.getBoundingClientRect().bottom+(scrollY||0);root.style.setProperty('--hvh',Math.round((b+14)/.86)+'px')}catch(e){}};
+   const b=el.getBoundingClientRect().bottom+(scrollY||0);root.style.setProperty('--hvh',Math.round((b+56)/.86)+'px')}catch(e){}};
   fit();let ro;try{ro=new ResizeObserver(fit);ro.observe(el)}catch(e){}
   addEventListener('resize',fit);const t=setTimeout(fit,700);
   return()=>{clearTimeout(t);removeEventListener('resize',fit);ro&&ro.disconnect();root.style.removeProperty('--hvh')}},[]);
@@ -1075,9 +1075,9 @@ function Welcome({onStart}){
    <div ref=${top} className="herotop">
    <h1 className="serif leading-[1.08] font-semibold" style=${{fontSize:'clamp(1.85rem, min(9.6vw, 7.2vh + .4rem), 4.5rem)'}}><${Reveal} text="Speak slower." delay=${.1}/><br/><span className="rv"><em className="font-medium" style=${{color:'var(--acc)',animationDelay:'.45s',display:'inline-block'}}>Land</em></span>${' '}<${Reveal} text="every word." delay=${.55}/></h1>
    <p className="rise heroP opacity-75 max-w-lg md:max-w-xl mx-auto leading-relaxed" style=${{animationDelay:'.2s'}}>Paste any script. ScriptCue adapts to your script type. It helps you in detecting dialogue, rhetorical pivots, and emotional shifts, so every pause lands naturally.</p>
+   </div>
    <div className="rise heroBtns flex justify-center" style=${{animationDelay:'.3s'}}>
     <button onClick=${onStart} className="lux lux-p">Start practicing <span aria-hidden="true">→</span></button>
-   </div>
    </div>
    <div className="rise heroDemo" style=${{animationDelay:'.5s'}}><${LiveDemo}/><p className="psline text-xs opacity-50 mt-2 italic tracking-wide">${'P.S. It may still make mistakes, because you do too >.<'}</p></div>
   </div>
