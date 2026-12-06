@@ -34,7 +34,11 @@ button:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px
 .hero-copy{text-shadow:0 2px 22px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.35)}
 @media (max-width:767px) and (orientation:portrait){
  .hero-fill{display:block}
- .hero video.hero-main{object-fit:contain;object-position:center 38%;transform:none;-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 14%,#000 78%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0%,#000 14%,#000 78%,transparent 100%)}
+ .hero video.hero-main{inset:0 auto auto 0;height:var(--hvh,26rem);object-fit:cover;object-position:center 45%;transform:none;-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 7%,#000 86%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0%,#000 7%,#000 86%,transparent 100%)}
+ .welcomecopy{margin-top:.5rem!important;margin-bottom:auto!important}
+ .welcomecopy .heroP{font-size:.86rem;line-height:1.5;margin-top:.55rem}
+ .welcomecopy .heroBtns{margin-top:1rem}
+ .welcomecopy .heroDemo{margin-top:1.4rem}
 }
 @media (prefers-reduced-motion:reduce){.hero,.hero.on,.hero-dim,.hero-tint{transition:none}}
 
@@ -1057,12 +1061,21 @@ function ResetConfirmModal({open,count,onConfirm,onClose}){
  </div>`}
 
 function Welcome({onStart}){
+ const top=useRef();
+ useEffect(()=>{const el=top.current;if(!el)return;const root=document.documentElement;
+  const fit=()=>{try{if(!matchMedia('(max-width:767px) and (orientation:portrait)').matches){root.style.removeProperty('--hvh');return}
+   const b=el.getBoundingClientRect().bottom+(scrollY||0);root.style.setProperty('--hvh',Math.round((b+14)/.86)+'px')}catch(e){}};
+  fit();let ro;try{ro=new ResizeObserver(fit);ro.observe(el)}catch(e){}
+  addEventListener('resize',fit);const t=setTimeout(fit,700);
+  return()=>{clearTimeout(t);removeEventListener('resize',fit);ro&&ro.disconnect();root.style.removeProperty('--hvh')}},[]);
  return h`<div className="max-w-5xl mx-auto px-5 md:px-8 min-h-full flex flex-col" style=${{paddingTop:'calc(var(--nb-row) + env(safe-area-inset-top, 0px))',paddingBottom:'max(1rem, env(safe-area-inset-bottom, 0px))'}}>
-  <div className="max-w-2xl mx-auto text-center hero-copy w-full my-auto">
+  <div className="max-w-2xl mx-auto text-center hero-copy welcomecopy w-full my-auto">
+   <div ref=${top} className="herotop">
    <h1 className="serif leading-[1.08] font-semibold" style=${{fontSize:'clamp(1.85rem, min(9.6vw, 7.2vh + .4rem), 4.5rem)'}}><${Reveal} text="Speak slower." delay=${.1}/><br/><span className="rv"><em className="font-medium" style=${{color:'var(--acc)',animationDelay:'.45s',display:'inline-block'}}>Land</em></span>${' '}<${Reveal} text="every word." delay=${.55}/></h1>
    <p className="rise heroP opacity-75 max-w-lg md:max-w-xl mx-auto leading-relaxed" style=${{animationDelay:'.2s'}}>Paste any script. ScriptCue adapts to your script type. It helps you in detecting dialogue, rhetorical pivots, and emotional shifts, so every pause lands naturally.</p>
    <div className="rise heroBtns flex justify-center" style=${{animationDelay:'.3s'}}>
     <button onClick=${onStart} className="lux lux-p">Start practicing <span aria-hidden="true">→</span></button>
+   </div>
    </div>
    <div className="rise heroDemo" style=${{animationDelay:'.5s'}}><${LiveDemo}/><p className="psline text-xs opacity-50 mt-2 italic tracking-wide">${'P.S. It may still make mistakes, because you do too >.<'}</p></div>
   </div>
@@ -1307,7 +1320,7 @@ function Studio({L,mode,text,onHome,onEdit,starts,setStarts,tips,setTips}){
  const requestResetCues=()=>{if(!spin&&hasOverrides)setConfirmReset(true)};
  const executeResetCues=()=>{setConfirmReset(false);if(spin)return;setSpin(true);setTimeout(()=>{setOverrides({});setSpin(false)},450)};
 
- return h`<div className=${'mx-auto px-4 md:px-6 '+(annotate||!editParts?'pb-32':'pb-10')+(pop?' pb-72':'')+' transition-[max-width] duration-500 '+(annotate?'max-w-6xl lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-6 lg:items-start':'max-w-3xl')} style=${{paddingTop:'calc(var(--nb-row) + env(safe-area-inset-top, 0px) + 2px)'}}>
+ return h`<div className=${'mx-auto px-4 md:px-6 '+(annotate||!editParts?'pb-32':'pb-10')+(pop?' pb-72':'')+(listOpen?' pb-[62dvh]':'')+' transition-[max-width] duration-500 '+(annotate?'max-w-6xl lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-6 lg:items-start':'max-w-3xl')} style=${{paddingTop:'calc(var(--nb-row) + env(safe-area-inset-top, 0px) + 2px)'}}>
   <div className="min-w-0">
   <div className="rise flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
     <h2 className="serif text-2xl md:text-3xl font-semibold"><${Reveal} text="Practice studio" delay=${.05}/></h2>
