@@ -25,21 +25,18 @@ button:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px
 /* hero video backdrop (welcome page): Earth -> Bangladesh -> river, plays once then settles into a dim, blurred backdrop */
 .hero{position:absolute;inset:0;overflow:hidden;pointer-events:none;isolation:isolate;opacity:0;transform:scale(1.35);transition:opacity .9s ease,transform 1.1s cubic-bezier(.5,0,.2,1)}
 .hero.on{opacity:1;transform:none;transition:opacity 1s ease,transform 1.5s cubic-bezier(.2,.8,.2,1)}
-.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;transform:scale(1.03);transition:filter 3.2s ease,transform 9s ease-out}
-.hero.settled video{filter:blur(3px) saturate(.8);transform:scale(1.1)}
+.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;transform:scale(1.03)}
 .hero-fill{display:none;position:absolute;inset:-8%;width:116%;height:116%;object-fit:cover;filter:blur(26px) saturate(1.15) brightness(.65);opacity:.9}
-.hero-tint{position:absolute;inset:0;background:var(--acc);mix-blend-mode:color;opacity:.34;transition:background-color 1.2s ease}
+.hero-tint{position:absolute;inset:0;background:var(--acc);opacity:.16;transition:background-color 1.2s ease}
 .hero-dim{position:absolute;inset:0;background:var(--hb0);opacity:.34;transition:opacity 3.2s ease,background-color 1.2s ease}
 .hero.settled .hero-dim{opacity:.7}
 .hero-scrim{position:absolute;inset:0;background:radial-gradient(ellipse 75% 55% at 50% 40%,color-mix(in srgb,var(--hb0) 55%,transparent),transparent 78%),linear-gradient(180deg,color-mix(in srgb,var(--hb0) 75%,transparent) 0,transparent 24%,transparent 58%,var(--hb1) 100%)}
 .hero-copy{text-shadow:0 2px 22px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.35)}
 @media (max-width:767px) and (orientation:portrait){
  .hero-fill{display:block}
- .hero video,.hero.settled video{transition:none;will-change:auto}
- .hero.settled video.hero-main{filter:none;transform:none}
  .hero video.hero-main{object-fit:contain;object-position:center 38%;transform:none;-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 14%,#000 78%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0%,#000 14%,#000 78%,transparent 100%)}
 }
-@media (prefers-reduced-motion:reduce){.hero,.hero.on,.hero video,.hero-dim,.hero-tint{transition:none}}
+@media (prefers-reduced-motion:reduce){.hero,.hero.on,.hero-dim,.hero-tint{transition:none}}
 
 /* page transitions */
 .page{position:relative;min-height:calc(100dvh + 1px);width:100%}
@@ -190,6 +187,10 @@ button:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px
 .markbar .mbcount.bump{animation:bump .35s ease}
 @keyframes bump{40%{transform:scale(1.35)}}
 .markbar .mbdone{flex:none;min-height:40px;padding:0 1.15rem;border-radius:999px;font-size:.88rem;font-weight:600;color:#0b0b18;background:var(--acc);transition:transform .15s,filter .2s}
+.markbar .mbnotes{flex:none;min-height:40px;padding:0 .9rem;border-radius:999px;font-size:.86rem;font-weight:500;color:var(--ink);border:1px solid color-mix(in srgb,var(--acc) 50%,transparent)}
+@media(min-width:1024px){.markbar .mbnotes{display:none}}
+@media(max-width:1023px){.markbar.under{display:none}}
+@media(max-width:639px){.markbar{gap:.5rem;padding:.45rem .45rem .45rem .75rem}.markbar .mbtxt span{display:none}.markbar .mbtxt b{font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.markbar .mbdone{padding:0 1rem}.markbar .mbnotes{padding:0 .75rem}}
 .markbar .mbdone:hover{filter:brightness(1.1)}.markbar .mbdone:active{transform:scale(.95)}
 @media (prefers-reduced-motion:reduce){.wd-on,.markbar,.markbar .mbico::after{animation:none}}
 .tool.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,transparent)}
@@ -241,6 +242,7 @@ button:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px
 /* notes panel: bottom sheet on phones, sticky side panel on wide screens */
 .npanel{position:fixed;left:0;right:0;bottom:0;z-index:45;max-height:62dvh;overflow-y:auto;border-radius:24px 24px 0 0;padding:1.25rem 1.25rem max(1.25rem,env(safe-area-inset-bottom));color:var(--ink);background:color-mix(in srgb,#0c0d22 90%,transparent);box-shadow:0 -18px 50px rgba(0,0,0,.5);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
 .npanel.closed{transform:translateY(105%);pointer-events:none}
+@media(max-width:1023px){.npanel{max-height:55dvh}.npanel:not(.listopen){transform:translateY(105%);pointer-events:none;visibility:hidden}}
 @media(min-width:1024px){.npanel{position:fixed;left:auto;bottom:auto;width:340px;right:max(1.5rem,calc((100vw - 72rem)/2 + 1.5rem));top:6rem;max-height:calc(100dvh - 8rem);border-radius:24px;z-index:auto;box-shadow:0 18px 40px -16px rgba(0,0,0,.5)}.npanel.closed{display:none}}
 .nfield{width:100%;border-radius:12px;padding:.6rem .75rem;font-size:.92rem;line-height:1.45;outline:none;resize:vertical;color:var(--ink);background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.1);transition:border-color .2s}
 .nfield[type=number]{-moz-appearance:textfield;appearance:textfield}
@@ -347,6 +349,8 @@ button:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px
 @media (hover:none){.phrase .note.note-add{opacity:.45}}
 /* floating word note card */
 .wpop-bg{position:fixed;inset:0;z-index:48;background:transparent}
+.wpop-bg.dim{background:rgba(0,0,0,.38);animation:dimin .2s ease backwards}@keyframes dimin{from{opacity:0}}
+@media(max-width:639px){.wpop-in,.wrow-in,.nfield{font-size:16px}.wpop-word{font-size:1.15rem}}
 .wpop{position:fixed;z-index:49;width:min(310px,calc(100vw - 24px));padding:.9rem 1rem .95rem;border-radius:20px;color:var(--ink);background:color-mix(in srgb,#0c0d22 92%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);box-shadow:0 22px 50px -12px rgba(0,0,0,.7),0 0 0 5px color-mix(in srgb,var(--acc) 6%,transparent);animation:popin .26s cubic-bezier(.2,.9,.25,1.15) backwards}
 .wpop::before{content:"";position:absolute;top:-6px;left:var(--ax,50%);width:11px;height:11px;transform:translateX(-50%) rotate(45deg);background:color-mix(in srgb,#0c0d22 92%,transparent);border-left:1px solid color-mix(in srgb,var(--acc) 45%,transparent);border-top:1px solid color-mix(in srgb,var(--acc) 45%,transparent)}
 .wpop.up::before{top:auto;bottom:-6px;transform:translateX(-50%) rotate(225deg)}
@@ -770,18 +774,25 @@ function LiveDemo(){
 
 let heroDone=false;
 function HeroVideo({on,T}){
- const v=useRef(),bg=useRef(),[st,setSt]=useState(heroDone?'settled':'play');
- /* phones / data-saver get ONE small video (hero-m.mp4); the blurred fill is the still poster, not a second playing video */
+ const v=useRef(),[st,setSt]=useState(heroDone?'settled':'play');
+ /* phones / data-saver: smaller file + a still poster as the blurred fill (no second video, no live blur filters).
+    The blur+desaturate "settle" is baked into the last seconds of the video, so the browser never filters live frames. */
  const mob=useMemo(()=>{try{return matchMedia('(max-width:767px)').matches||!!(navigator.connection&&navigator.connection.saveData)}catch(e){return false}},[]);
- const toEnd=()=>{[v.current,!mob&&bg.current].forEach(el=>{if(el&&isFinite(el.duration)){try{el.currentTime=Math.max(0,el.duration-.05)}catch(e){}}})};
+ const toEnd=()=>{const el=v.current;if(el&&isFinite(el.duration)){try{el.currentTime=Math.max(0,el.duration-.05)}catch(e){}}};
  const calm=()=>{heroDone=true;setSt('settled')};
- useEffect(()=>{const el=v.current,b=bg.current;if(!el)return;el.muted=true;if(b&&!mob)b.muted=true;
+ const jump=()=>{calm();toEnd();try{v.current&&v.current.pause()}catch(e){}};
+ useEffect(()=>{const el=v.current;if(!el)return;el.muted=true;
   if(heroDone||matchMedia('(prefers-reduced-motion:reduce)').matches){heroDone=true;setSt('settled');if(el.readyState>=1)toEnd();else el.addEventListener('loadedmetadata',toEnd,{once:true});return}
-  [el,mob?null:b].forEach(vid=>{if(!vid||!vid.play)return;const p=vid.play();if(p&&p.catch)p.catch(()=>{calm();toEnd()})})},[]);
+  /* lag guard: if playback stalls or never really starts, skip to the finished (blurred) frame instead of stuttering */
+  let waits=0;const onWait=()=>{if(++waits>=3)jump()};el.addEventListener('waiting',onWait);
+  const guard=setTimeout(()=>{if(!heroDone&&el.currentTime<.4)jump()},3500);
+  const p=el.play();if(p&&p.catch)p.catch(jump);
+  return()=>{clearTimeout(guard);el.removeEventListener('waiting',onWait)}},[]);
  useEffect(()=>{if(!on&&st==='play'){calm();toEnd()}},[on]);
+ const tick=e=>{if(!heroDone&&e.target.currentTime>=5)calm()};
  return h`<div aria-hidden="true" className=${'hero'+(on?' on':'')+(st==='settled'?' settled':'')} style=${{'--hb0':T.bg[0],'--hb1':T.bg[1]}}>
-  ${mob?h`<img className="hero-fill" src="hero-poster.jpg" alt="" decoding="async"/>`:h`<video ref=${bg} className="hero-fill" muted playsInline preload="auto" poster="hero-poster.jpg"><source src="hero.mp4" type="video/mp4"/><source src="hero.webm" type="video/webm"/></video>`}
-  <video ref=${v} className="hero-main" muted playsInline disablePictureInPicture preload=${mob?'auto':'auto'} poster="hero-poster.jpg" onEnded=${calm} onError=${calm}>${mob?h`<source src="hero-m.mp4" type="video/mp4"/>`:''}<source src="hero.mp4" type="video/mp4"/><source src="hero.webm" type="video/webm"/></video>
+  ${mob&&h`<img className="hero-fill" src="hero-poster.jpg" alt="" decoding="async"/>`}
+  <video ref=${v} className="hero-main" muted playsInline disablePictureInPicture preload="auto" poster="hero-poster.jpg" onTimeUpdate=${tick} onEnded=${calm} onError=${calm}>${mob?h`<source src="hero-m.mp4" type="video/mp4"/>`:''}<source src="hero.mp4" type="video/mp4"/><source src="hero.webm" type="video/webm"/></video>
   <div className="hero-tint"/><div className="hero-dim"/><div className="hero-scrim"/>
  </div>`}
 
@@ -1170,23 +1181,31 @@ function WordPop({el,m,onNote,onDrop,onClose}){
   if(top+hh>innerHeight-12&&r.top-hh-12>12){top=r.top-hh-12;up=true}
   setPos({left,top,up,ax:Math.min(Math.max(18,r.left+r.width/2-left),w-18)})};
  useEffect(()=>{place();const t=setTimeout(()=>{if(ta.current)ta.current.focus({preventScroll:true})},120);
-  const sc=()=>place();addEventListener('resize',sc);addEventListener('scroll',sc,true);
-  return()=>{clearTimeout(t);removeEventListener('resize',sc);removeEventListener('scroll',sc,true)}},[]);
+  const vv=window.visualViewport;
+  /* phone: sheet rides above the keyboard and the tapped word is scrolled into the free space above it */
+  const fit=()=>{if(!phone||!ref.current)return;const e=ref.current,kb=vv?Math.max(0,innerHeight-vv.height-vv.offsetTop):0;
+   e.style.setProperty('bottom',Math.max(14,kb+10)+'px','important');
+   if(el&&el.isConnected){const r=el.getBoundingClientRect(),top=(vv?vv.offsetTop:0)+86,limit=(vv?vv.offsetTop+vv.height:innerHeight)-e.offsetHeight-28;
+    if(r.bottom>limit)scrollBy({top:r.bottom-limit+6});else if(r.top<top)scrollBy({top:r.top-top-6})}};
+  const sc=()=>{place();fit()};addEventListener('resize',sc);addEventListener('scroll',place,true);
+  if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}
+  const t2=setTimeout(fit,60),t3=setTimeout(fit,380);
+  return()=>{clearTimeout(t);clearTimeout(t2);clearTimeout(t3);removeEventListener('resize',sc);removeEventListener('scroll',place,true);if(vv){vv.removeEventListener('resize',fit);vv.removeEventListener('scroll',fit)}}},[]);
  const st=phone?{}:pos?{left:pos.left,top:pos.top,'--ax':pos.ax+'px'}:{left:-9999,top:0};
- return h`<div className="wpop-bg" onClick=${onClose}/>
+ return h`<div className=${'wpop-bg'+(phone?' dim':'')} onClick=${onClose}/>
  <div ref=${ref} role="dialog" aria-label=${'Note for '+m.w} className=${'wpop'+(phone?' sheet':'')+(pos&&pos.up?' up':'')} style=${st}>
   <div className="flex items-center justify-between gap-3"><span className="wpop-word serif">${m.w}</span><button onClick=${onClose} className="wpop-x" aria-label="Close note">${I.close}</button></div>
   <textarea ref=${ta} rows="2" value=${m.n||''} onChange=${e=>onNote(e.target.value)} onKeyDown=${e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();onClose()}}} placeholder="Meaning, how to say it…" className="wpop-in"/>
   <div className="flex items-center justify-between gap-2 mt-2.5"><button onClick=${onDrop} className="wpop-rm">Remove highlight</button><button onClick=${onClose} className="wpop-ok">${m.n?'Save':'Done'}</button></div>
  </div>`}
 
-function NotesPanel({open,onClose,notes,setNotes,hot,parts}){
+function NotesPanel({open,listOpen,onClose,notes,setNotes,hot,parts}){
  const partOf=useMemo(()=>{const m={};(parts||[]).forEach((p,pi)=>p.forEach(g=>{m[g.id]=pi+1}));return m},[parts]);
  const ents=Object.entries(notes.marks).sort((a,b)=>(a[1].t||0)-(b[1].t||0));const refs=useRef({});
  useEffect(()=>{if(open&&hot&&refs.current[hot]){const el=refs.current[hot];el.scrollIntoView({block:'nearest',behavior:'smooth'});setTimeout(()=>el.focus({preventScroll:true}),250)}},[hot,open]);
  const setNote=(k,n)=>setNotes(s=>({...s,marks:{...s.marks,[k]:{...s.marks[k],n}}}));
  const drop=k=>setNotes(s=>{const m={...s.marks};delete m[k];return{...s,marks:m}});
- return h`<aside className=${'npanel glass '+(open?'':'closed')} aria-label="Your annotations and notes" aria-hidden=${!open}>
+ return h`<aside className=${'npanel glass '+(open?'':'closed')+(listOpen?' listopen':'')} aria-label="Your annotations and notes" aria-hidden=${!open}>
   <div className="flex justify-between items-start gap-3"><div><div className="eyebrow">Annotate</div><div className="serif text-2xl mt-1">Words & Reminders</div></div><button onClick=${onClose} className="iconbtn" aria-label="Close annotations">${I.close}</button></div>
   <div className="mt-5 flex items-center justify-between gap-2"><span className="text-xs uppercase tracking-wider opacity-55">Highlighted words${ents.length?' · '+ents.length:''}</span></div>
   ${ents.length===0?h`<p className="text-sm opacity-60 mt-3 leading-relaxed">Tap any word in your script while <b>Annotate</b> is active to <b>Highlight</b> it or <b>Add a note</b> right away.</p>`:h`<div className="grid gap-2 mt-3">${ents.map(([k,m])=>{const pNum=partOf[k.split(':')[0]];return h`<div key=${k} className=${'wrow '+(hot===k?'hot':'')}>
@@ -1213,7 +1232,7 @@ function Studio({L,mode,text,onHome,onEdit,starts,setStarts,tips,setTips}){
  const [myTones,setMyTones]=useStored('vp-mytones',[]);
  const [seenEdit,setSeenEdit]=useStored('vp-edit-seen',false);
  const [toneView,setToneView]=useStored('vp-toneview','full');
- const [annotate,setAnnotate]=useState(false),[hot,setHot]=useState(null),[toneFor,setToneFor]=useState(null);
+ const [annotate,setAnnotate]=useState(false),[hot,setHot]=useState(null),[toneFor,setToneFor]=useState(null),[listOpen,setListOpen]=useState(false);
  const [pill,setPill]=useState(null),[pop,setPop]=useState(null);
  const [confirmReset,setConfirmReset]=useState(false);
  const noteCount=Object.keys(notes.marks).length+(notes.memo.trim()?1:0);
@@ -1258,7 +1277,7 @@ function Studio({L,mode,text,onHome,onEdit,starts,setStarts,tips,setTips}){
   setPop({k,el});
  };
  const markCount=Object.keys(notes.marks).length;
- const toggleAnnotate=v=>{setAnnotate(v);setPill(null);setPop(null);setHot(null)};
+ const toggleAnnotate=v=>{setAnnotate(v);setPill(null);setPop(null);setHot(null);setListOpen(false)};
  const markProps={marks:notes.marks,markMode:annotate,selKey:(pill&&pill.k)||(pop&&pop.k)||null,onWord};
 
  const [pauseFor,setPauseFor]=useState(null);
@@ -1288,7 +1307,7 @@ function Studio({L,mode,text,onHome,onEdit,starts,setStarts,tips,setTips}){
  const requestResetCues=()=>{if(!spin&&hasOverrides)setConfirmReset(true)};
  const executeResetCues=()=>{setConfirmReset(false);if(spin)return;setSpin(true);setTimeout(()=>{setOverrides({});setSpin(false)},450)};
 
- return h`<div className=${'mx-auto px-4 md:px-6 '+(annotate||!editParts?'pb-32':'pb-10')+' transition-[max-width] duration-500 '+(annotate?'max-w-6xl lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-6 lg:items-start':'max-w-3xl')} style=${{paddingTop:'calc(var(--nb-row) + env(safe-area-inset-top, 0px) + 2px)'}}>
+ return h`<div className=${'mx-auto px-4 md:px-6 '+(annotate||!editParts?'pb-32':'pb-10')+(pop?' pb-72':'')+' transition-[max-width] duration-500 '+(annotate?'max-w-6xl lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-6 lg:items-start':'max-w-3xl')} style=${{paddingTop:'calc(var(--nb-row) + env(safe-area-inset-top, 0px) + 2px)'}}>
   <div className="min-w-0">
   <div className="rise flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
     <h2 className="serif text-2xl md:text-3xl font-semibold"><${Reveal} text="Practice studio" delay=${.05}/></h2>
@@ -1333,10 +1352,10 @@ function Studio({L,mode,text,onHome,onEdit,starts,setStarts,tips,setTips}){
   ${!editParts&&focus&&sel!=null&&q==null&&!annotate&&h`<div className="practicebar"><button onClick=${nextR} className="qbtn">Skip round</button><button onClick=${skipPart} className="qbtn">Skip part</button><button onClick=${nextR} className="lux lux-p lux-s ml-auto sm:min-w-[140px]">Done</button></div>`}
   ${!editParts&&!focus&&!annotate&&h`<div className="startbar"><button onClick=${()=>switchMode(true)} className="lux lux-p lux-s w-full sm:w-auto sm:min-w-[240px]">Start practicing <span aria-hidden="true">→</span></button></div>`}
   </div>
-  ${annotate&&!editParts&&h`<div className="markbar" role="status" aria-live="polite"><span className="mbico" aria-hidden="true">${I.mark}</span><div className="mbtxt"><b>${markCount?h`<span key=${markCount} className="mbcount bump">${markCount}</span>${markCount===1?' word annotated':' words annotated'}`:'Tap any word to annotate'}</b><span>Choose Highlight or Add note right above the word</span></div><button onClick=${()=>toggleAnnotate(false)} className="mbdone">Done</button></div>`}
+  ${annotate&&!editParts&&h`<div className=${'markbar'+(pop?' under':'')} role="status" aria-live="polite"><span className="mbico" aria-hidden="true">${I.mark}</span><div className="mbtxt"><b>${markCount?h`<span key=${markCount} className="mbcount bump">${markCount}</span>${markCount===1?' word annotated':' words annotated'}`:'Tap any word to annotate'}</b><span>Choose Highlight or Add note right above the word</span></div>${markCount>0&&h`<button onClick=${()=>{setPill(null);setPop(null);setListOpen(true)}} className="mbnotes">Notes</button>`}<button onClick=${()=>toggleAnnotate(false)} className="mbdone">Done</button></div>`}
   ${pill&&h`<${WordMicroPill} key=${pill.k} el=${pill.el} w=${pill.w} marked=${!!notes.marks[pill.k]} onHighlight=${pillHighlight} onAddNote=${pillAddNote} onClose=${()=>setPill(null)}/>`}
   ${pop&&notes.marks[pop.k]&&h`<${WordPop} key=${pop.k} el=${pop.el} m=${notes.marks[pop.k]} onNote=${n=>setNotes(s=>({...s,marks:{...s.marks,[pop.k]:{...s.marks[pop.k],n}}}))} onDrop=${()=>{const k=pop.k;setPop(null);setNotes(s=>{const mk={...s.marks};delete mk[k];return{...s,marks:mk}})}} onClose=${()=>setPop(null)}/>`}
-  <${NotesPanel} open=${annotate} onClose=${()=>toggleAnnotate(false)} notes=${notes} setNotes=${setNotes} hot=${hot} parts=${parts}/>
+  <${NotesPanel} open=${annotate} listOpen=${listOpen} onClose=${()=>{if(matchMedia('(min-width:1024px)').matches)toggleAnnotate(false);else setListOpen(false)}} notes=${notes} setNotes=${setNotes} hot=${hot} parts=${parts}/>
   ${pauseFor&&h`<${PauseSheet} key=${pauseFor.id} info=${pauseFor} onPick=${pickPause} onClose=${()=>setPauseFor(null)}/>`}
   ${toneFor&&h`<${ToneSheet} key=${toneFor.id} info=${toneFor} mode=${mode} L=${L} recent=${myTones} onPick=${pickTone} onClose=${()=>setToneFor(null)}/>`}
   <${ResetConfirmModal} open=${confirmReset} count=${overrideCount} onConfirm=${executeResetCues} onClose=${()=>setConfirmReset(false)}/>
