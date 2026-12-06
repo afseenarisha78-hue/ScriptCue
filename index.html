@@ -35,8 +35,9 @@ button:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px
 .hero-copy{text-shadow:0 2px 22px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.35)}
 @media (max-width:767px) and (orientation:portrait){
  .hero-fill{display:block}
+ .hero video,.hero.settled video{transition:none;will-change:auto}
+ .hero.settled video.hero-main{filter:none;transform:none}
  .hero video.hero-main{object-fit:contain;object-position:center 38%;transform:none;-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 14%,#000 78%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0%,#000 14%,#000 78%,transparent 100%)}
- .hero.settled video.hero-main{filter:blur(2px) saturate(.85);transform:scale(1.03)}
 }
 @media (prefers-reduced-motion:reduce){.hero,.hero.on,.hero video,.hero-dim,.hero-tint{transition:none}}
 
@@ -240,7 +241,7 @@ button:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px
 /* notes panel: bottom sheet on phones, sticky side panel on wide screens */
 .npanel{position:fixed;left:0;right:0;bottom:0;z-index:45;max-height:62dvh;overflow-y:auto;border-radius:24px 24px 0 0;padding:1.25rem 1.25rem max(1.25rem,env(safe-area-inset-bottom));color:var(--ink);background:color-mix(in srgb,#0c0d22 90%,transparent);box-shadow:0 -18px 50px rgba(0,0,0,.5);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
 .npanel.closed{transform:translateY(105%);pointer-events:none}
-@media(min-width:1024px){.npanel{position:sticky;top:6rem;max-height:calc(100dvh - 8rem);border-radius:24px;z-index:auto;box-shadow:0 18px 40px -16px rgba(0,0,0,.5)}.npanel.closed{display:none}}
+@media(min-width:1024px){.npanel{position:fixed;left:auto;bottom:auto;width:340px;right:max(1.5rem,calc((100vw - 72rem)/2 + 1.5rem));top:6rem;max-height:calc(100dvh - 8rem);border-radius:24px;z-index:auto;box-shadow:0 18px 40px -16px rgba(0,0,0,.5)}.npanel.closed{display:none}}
 .nfield{width:100%;border-radius:12px;padding:.6rem .75rem;font-size:.92rem;line-height:1.45;outline:none;resize:vertical;color:var(--ink);background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.1);transition:border-color .2s}
 .nfield[type=number]{-moz-appearance:textfield;appearance:textfield}
 .nfield[type=number]::-webkit-inner-spin-button,.nfield[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
@@ -424,8 +425,9 @@ button:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px
 .phrase button.hint{animation:edhint 1.5s ease-out 1.4s 3}
 @media (prefers-reduced-motion:reduce){.phrase button.hint{animation:none}}
 /* practice by part */
-.practicebar{position:sticky;bottom:calc(.75rem + env(safe-area-inset-bottom,0px));z-index:20;margin-top:.9rem;display:flex;align-items:center;gap:.5rem;padding:.5rem;border-radius:24px;background:color-mix(in srgb,var(--acc) 8%,rgba(8,9,24,.86));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid color-mix(in srgb,var(--acc) 24%,rgba(255,255,255,.1));box-shadow:0 14px 34px -10px rgba(0,0,0,.65)}
-.practicebar .qbtn{min-height:42px;padding:0 .85rem;font-size:.84rem}
+.practicebar{position:fixed;left:50%;transform:translateX(-50%);width:min(calc(100% - 1.5rem),44rem);bottom:calc(.75rem + env(safe-area-inset-bottom,0px));z-index:30;display:flex;align-items:center;gap:.4rem;padding:.45rem;border-radius:24px;background:color-mix(in srgb,var(--acc) 8%,rgba(8,9,24,.86));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid color-mix(in srgb,var(--acc) 24%,rgba(255,255,255,.1));box-shadow:0 14px 34px -10px rgba(0,0,0,.65)}
+.practicebar .qbtn{min-height:42px;padding:0 .85rem;font-size:.84rem;flex:none}
+@media (max-width:400px){.practicebar .qbtn{padding:0 .65rem;font-size:.8rem}.practicebar .lux{padding-left:1rem;padding-right:1rem}}
 @media (min-width:640px){.practicebar .qbtn{padding:0 1rem;font-size:.88rem}}
 /* studio */
 .studiobar .segbtn{min-height:36px;padding:0 .9rem;font-size:.86rem;white-space:nowrap}
@@ -434,9 +436,12 @@ button:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px
 @media (min-width:640px){.studiobar .segbtn{padding:0 1.15rem;font-size:.9rem}.studiobar .qbtn{padding:0 1rem;font-size:.88rem}}
 .tonesel{min-height:36px;padding:0 .85rem;flex:none}
 .stripbtn{min-height:36px;padding:0 .8rem;font-size:.82rem;gap:.35rem}
-@media (max-width:479px){.tonesel{padding:0 .6rem;gap:.3rem}.tonesel-lbl{font-size:.58rem}.stripbtn{padding:0 .65rem}}
+.tonewrap{flex:0 1 auto;min-width:0}.tonewrap>div{min-width:0;max-width:100%}.tonesel{min-width:0;max-width:100%}.tonesel-val{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tonesel-caret{flex:none}
+@media (max-width:639px){.toolrow .stripbtn{min-width:36px;padding:0 .5rem;gap:.25rem;flex:none}.toolrow .stripbtn .cnt,.toolrow .resetbtn .cnt{min-width:1.05rem;height:1.05rem;padding:0 .25rem;font-size:.6rem}}
+@media (max-width:479px){.tonesel{padding:0 .6rem;gap:.3rem}.tonesel-lbl{font-size:.58rem}.stripbtn{padding:0 .65rem}.toolrow .stripbtn{padding:0 .5rem}}
+@media (max-width:400px){.tonesel-lbl{display:none}}
 /* startbar */
-.startbar{position:sticky;bottom:0;z-index:20;display:flex;justify-content:center;pointer-events:none;margin:0 -1rem;padding:1.4rem 1rem calc(.75rem + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,color-mix(in srgb,var(--hb1,#07081a) 82%,rgba(4,5,14,.9)) 35%,transparent)}
+.startbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;pointer-events:none;padding:1.4rem 1rem calc(.75rem + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,color-mix(in srgb,var(--hb1,#07081a) 82%,rgba(4,5,14,.9)) 35%,transparent)}
 .startbar .lux{pointer-events:auto;box-shadow:0 10px 28px -8px color-mix(in srgb,var(--acc) 60%,rgba(0,0,0,.6))}
 </style></head><body><div id="root"></div>
 <script>
@@ -766,24 +771,26 @@ function LiveDemo(){
 let heroDone=false;
 function HeroVideo({on,T}){
  const v=useRef(),bg=useRef(),[st,setSt]=useState(heroDone?'settled':'play');
- const toEnd=()=>{[v.current,bg.current].forEach(el=>{if(el&&isFinite(el.duration)){try{el.currentTime=Math.max(0,el.duration-.05)}catch(e){}}})};
+ /* phones / data-saver get ONE small video (hero-m.mp4); the blurred fill is the still poster, not a second playing video */
+ const mob=useMemo(()=>{try{return matchMedia('(max-width:767px)').matches||!!(navigator.connection&&navigator.connection.saveData)}catch(e){return false}},[]);
+ const toEnd=()=>{[v.current,!mob&&bg.current].forEach(el=>{if(el&&isFinite(el.duration)){try{el.currentTime=Math.max(0,el.duration-.05)}catch(e){}}})};
  const calm=()=>{heroDone=true;setSt('settled')};
- useEffect(()=>{const el=v.current,b=bg.current;if(!el)return;el.muted=true;if(b)b.muted=true;
+ useEffect(()=>{const el=v.current,b=bg.current;if(!el)return;el.muted=true;if(b&&!mob)b.muted=true;
   if(heroDone||matchMedia('(prefers-reduced-motion:reduce)').matches){heroDone=true;setSt('settled');if(el.readyState>=1)toEnd();else el.addEventListener('loadedmetadata',toEnd,{once:true});return}
-  [el,b].forEach(vid=>{if(!vid)return;const p=vid.play();if(p&&p.catch)p.catch(()=>{calm();toEnd()})})},[]);
+  [el,mob?null:b].forEach(vid=>{if(!vid||!vid.play)return;const p=vid.play();if(p&&p.catch)p.catch(()=>{calm();toEnd()})})},[]);
  useEffect(()=>{if(!on&&st==='play'){calm();toEnd()}},[on]);
  return h`<div aria-hidden="true" className=${'hero'+(on?' on':'')+(st==='settled'?' settled':'')} style=${{'--hb0':T.bg[0],'--hb1':T.bg[1]}}>
-  <video ref=${bg} className="hero-fill" muted playsInline preload="auto" poster="hero-poster.jpg"><source src="hero.mp4" type="video/mp4"/><source src="hero.webm" type="video/webm"/></video>
-  <video ref=${v} className="hero-main" muted playsInline preload="auto" poster="hero-poster.jpg" onEnded=${calm} onError=${calm}><source src="hero.mp4" type="video/mp4"/><source src="hero.webm" type="video/webm"/></video>
+  ${mob?h`<img className="hero-fill" src="hero-poster.jpg" alt="" decoding="async"/>`:h`<video ref=${bg} className="hero-fill" muted playsInline preload="auto" poster="hero-poster.jpg"><source src="hero.mp4" type="video/mp4"/><source src="hero.webm" type="video/webm"/></video>`}
+  <video ref=${v} className="hero-main" muted playsInline disablePictureInPicture preload=${mob?'auto':'auto'} poster="hero-poster.jpg" onEnded=${calm} onError=${calm}>${mob?h`<source src="hero-m.mp4" type="video/mp4"/>`:''}<source src="hero.mp4" type="video/mp4"/><source src="hero.webm" type="video/webm"/></video>
   <div className="hero-tint"/><div className="hero-dim"/><div className="hero-scrim"/>
  </div>`}
 
 /* ---------- Animated theme scenes ----------
-   Images sit next to this file: lavendar_bg.jpg, deep_espresso_bg.jpg, forest_bg.jpg */
+   Images sit next to this file: lavendar_bg.jpg, deep_espresso_bg.jpg, forest_bg.png */
 const SCENES={
  'Lavender Wave':{img:'lavendar_bg.jpg',kind:'drops',dim:.5},
  'Deep Espresso':{img:'deep_espresso_bg.jpg',kind:'crows',dim:.6},
- 'Forest Moss':{img:'forest_bg.jpg',kind:'wind',dim:.68}};
+ 'Forest Moss':{img:'forest_bg.png',kind:'wind',dim:.68}};
 const hexA=(hx,a)=>{const n=parseInt(hx.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`};
 const sstep=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
 
@@ -1041,7 +1048,7 @@ function ResetConfirmModal({open,count,onConfirm,onClose}){
 function Welcome({onStart}){
  return h`<div className="max-w-5xl mx-auto px-5 md:px-8 min-h-full flex flex-col" style=${{paddingTop:'calc(var(--nb-row) + env(safe-area-inset-top, 0px))',paddingBottom:'max(1rem, env(safe-area-inset-bottom, 0px))'}}>
   <div className="max-w-2xl mx-auto text-center hero-copy w-full my-auto">
-   <h1 className="serif leading-[1.08] font-semibold" style=${{fontSize:'clamp(2.1rem, min(11.5vw, 7.2vh + .4rem), 4.5rem)'}}><${Reveal} text="Speak slower." delay=${.1}/><br/><span className="rv"><em className="font-medium" style=${{color:'var(--acc)',animationDelay:'.45s',display:'inline-block'}}>Land</em></span>${' '}<${Reveal} text="every word." delay=${.55}/></h1>
+   <h1 className="serif leading-[1.08] font-semibold" style=${{fontSize:'clamp(1.85rem, min(9.6vw, 7.2vh + .4rem), 4.5rem)'}}><${Reveal} text="Speak slower." delay=${.1}/><br/><span className="rv"><em className="font-medium" style=${{color:'var(--acc)',animationDelay:'.45s',display:'inline-block'}}>Land</em></span>${' '}<${Reveal} text="every word." delay=${.55}/></h1>
    <p className="rise heroP opacity-75 max-w-lg md:max-w-xl mx-auto leading-relaxed" style=${{animationDelay:'.2s'}}>Paste any script. ScriptCue adapts to your script type. It helps you in detecting dialogue, rhetorical pivots, and emotional shifts, so every pause lands naturally.</p>
    <div className="rise heroBtns flex justify-center" style=${{animationDelay:'.3s'}}>
     <button onClick=${onStart} className="lux lux-p">Start practicing <span aria-hidden="true">→</span></button>
@@ -1281,7 +1288,7 @@ function Studio({L,mode,text,onHome,onEdit,starts,setStarts,tips,setTips}){
  const requestResetCues=()=>{if(!spin&&hasOverrides)setConfirmReset(true)};
  const executeResetCues=()=>{setConfirmReset(false);if(spin)return;setSpin(true);setTimeout(()=>{setOverrides({});setSpin(false)},450)};
 
- return h`<div className=${'mx-auto px-4 md:px-6 '+(annotate?'pb-32':'pb-10')+' transition-[max-width] duration-500 '+(annotate?'max-w-6xl lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-6 lg:items-start':'max-w-3xl')} style=${{paddingTop:'calc(var(--nb-row) + env(safe-area-inset-top, 0px) + 2px)'}}>
+ return h`<div className=${'mx-auto px-4 md:px-6 '+(annotate||!editParts?'pb-32':'pb-10')+' transition-[max-width] duration-500 '+(annotate?'max-w-6xl lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-6 lg:items-start':'max-w-3xl')} style=${{paddingTop:'calc(var(--nb-row) + env(safe-area-inset-top, 0px) + 2px)'}}>
   <div className="min-w-0">
   <div className="rise flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
     <h2 className="serif text-2xl md:text-3xl font-semibold"><${Reveal} text="Practice studio" delay=${.05}/></h2>
@@ -1289,16 +1296,17 @@ function Studio({L,mode,text,onHome,onEdit,starts,setStarts,tips,setTips}){
     <span className="ml-auto text-xs opacity-60 whitespace-nowrap">${parts.length} ${parts.length===1?'part':'parts'} · ${all.length} ${all.length===1?'pause':'pauses'} · ${words(text)} words</span>
    </div>
    <div className="rise studiobar flex items-center gap-2 mt-3" style=${{animationDelay:'.08s'}}>
-    <div className="segwrap flex-1 sm:flex-none" role="tablist">
+    <div className="segwrap flex-none" role="tablist">
      <span aria-hidden="true" className=${'segpill'+(focus&&!editParts?' right':'')+(pillStretch?' stretch':'')}/>
      ${[['Full script',false],['Practice by part',true]].map(([l,v])=>h`<button key=${l} role="tab" aria-selected=${!editParts&&focus===v} onClick=${()=>switchMode(v)} className=${'segbtn '+(!editParts&&focus===v?'on':'')}>${v?h`Practice<span className="hidden sm:inline"> by part</span>`:l}</button>`)}
     </div>
+    ${!editParts&&(!focus||(sel!=null&&q==null))&&h`<div className="ml-auto tonewrap"><${ToneViewSelector} value=${toneView} setValue=${setToneView}/></div>`}
    </div>
    <div key=${(editParts?'e':focus?'f':'a')+sel+rd+(q?'q':'')} className=${'glass rounded-3xl px-4 py-4 md:px-8 md:py-6 mt-3 rise'+(annotate&&!editParts?' marking':'')}>
-   ${!editParts&&(!focus||(sel!=null&&q==null))&&h`<div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-4 pb-3 border-b border-white/10">
+   ${!editParts&&(!focus||(sel!=null&&q==null))&&h`<div className="toolrow flex flex-nowrap sm:flex-wrap items-center gap-1.5 sm:gap-2 mb-4 pb-3 border-b border-white/10">
     <button onClick=${()=>toggleAnnotate(!annotate)} aria-label=${annotate?'Done annotating':'Annotate words and add notes'} aria-pressed=${annotate} title="Highlight words and add notes" className=${'qbtn stripbtn '+(annotate?'on':'')}>${I.mark}<span className="hidden sm:inline">${annotate?'Done':'Annotate'}</span>${!annotate&&noteCount>0&&h`<span className="cnt">${noteCount}</span>`}</button>
-    ${!focus&&h`<button onClick=${onEdit} aria-label="Edit script" title="Pasted the wrong script? Edit it here" className="qbtn stripbtn">${I.pen}<span className="hidden sm:inline">Edit script</span></button><button onClick=${()=>{setEditParts(true);reset()}} aria-label="Edit parts" title="Split or join parts" className="qbtn stripbtn"><span aria-hidden="true">✂</span><span className="hidden sm:inline">Edit parts</span></button>${hasOverrides&&h`<button onClick=${requestResetCues} title="Put every tone and pause back to automatic" aria-label="Reset all edited tones and pauses to automatic" className=${'qbtn stripbtn resetbtn '+(spin?'spin':'')}><span className="rot" aria-hidden="true">${I.reset}</span><span className="hidden sm:inline">Reset cues</span><span className="cnt">${overrideCount}</span></button>`}`}
-    <div className="ml-auto"><${ToneViewSelector} value=${toneView} setValue=${setToneView}/></div>
+    ${!focus&&h`<button onClick=${onEdit} aria-label="Edit script" title="Pasted the wrong script? Edit it here" className="qbtn stripbtn">${I.pen}<span className="hidden sm:inline">Edit script</span></button><button onClick=${()=>{setEditParts(true);reset()}} aria-label="Edit parts" title="Split or join parts" className="qbtn stripbtn"><span aria-hidden="true">✂</span><span className="hidden sm:inline">Edit parts</span></button>`}
+    ${hasOverrides&&h`<button onClick=${requestResetCues} title="Put every tone and pause back to automatic" aria-label="Reset all edited tones and pauses to automatic" className=${'qbtn stripbtn resetbtn ml-auto '+(spin?'spin':'')}><span className="rot" aria-hidden="true">${I.reset}</span><span className="hidden sm:inline">Reset cues</span><span className="cnt">${overrideCount}</span></button>`}
    </div>`}
    ${editParts&&h`<div>
     <div className="flex flex-wrap items-start justify-between gap-3 mb-5">
@@ -1322,7 +1330,7 @@ function Studio({L,mode,text,onHome,onEdit,starts,setStarts,tips,setTips}){
    ${!editParts&&focus&&sel!=null&&q==null&&h`<div><div className="flex gap-1.5 mb-4">${Array.from({length:total},(_,r)=>h`<span key=${r} className="h-1.5 flex-1 rounded-full overflow-hidden" style=${{background:'rgba(255,255,255,.15)'}}>${r<rd&&h`<span className=${'block h-full rounded-full '+(r===rd-1?'barfill':'')} style=${{background:'var(--acc)'}}/>`}</span>`)}</div><div className="eyebrow mb-4">Part ${sel+1} · Round ${rd} of ${total}</div><${Ann} part=${parts[sel]} hint=${!seenEdit} toneView=${toneView} onCycleMood=${openTone} onCyclePause=${cyclePause} ...${markProps}/></div>`}
    ${!editParts&&focus&&q!=null&&h`<div className="text-center py-8"><svg className="checkdraw mx-auto mb-4" width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="25"/><path d="M17 29l7 7 15-16"/></svg><div className="rise serif text-xl md:text-2xl font-semibold mb-4" style=${{color:'var(--acc)',animationDelay:'.4s'}}>Part ${sel+1} complete</div><div className="serif italic text-2xl md:text-3xl leading-snug mb-8 max-w-xl mx-auto"><${Reveal} text=${'“'+q+'”'} delay=${.6}/></div>${B('Done',partDone,1)}</div>`}
   </div>
-  ${!editParts&&focus&&sel!=null&&q==null&&!annotate&&h`<div className="practicebar"><button onClick=${nextR} className="qbtn">Skip round</button><button onClick=${skipPart} className="qbtn">Skip part</button>${hasOverrides&&h`<button onClick=${requestResetCues} title="Put every tone and pause back to automatic" aria-label="Reset all edited tones and pauses to automatic" className=${'qbtn resetbtn '+(spin?'spin':'')}><span className="rot" aria-hidden="true">${I.reset}</span><span className="hidden sm:inline">Reset cues</span><span className="cnt">${overrideCount}</span></button>`}<button onClick=${nextR} className="lux lux-p lux-s ml-auto sm:min-w-[140px]">Done</button></div>`}
+  ${!editParts&&focus&&sel!=null&&q==null&&!annotate&&h`<div className="practicebar"><button onClick=${nextR} className="qbtn">Skip round</button><button onClick=${skipPart} className="qbtn">Skip part</button><button onClick=${nextR} className="lux lux-p lux-s ml-auto sm:min-w-[140px]">Done</button></div>`}
   ${!editParts&&!focus&&!annotate&&h`<div className="startbar"><button onClick=${()=>switchMode(true)} className="lux lux-p lux-s w-full sm:w-auto sm:min-w-[240px]">Start practicing <span aria-hidden="true">→</span></button></div>`}
   </div>
   ${annotate&&!editParts&&h`<div className="markbar" role="status" aria-live="polite"><span className="mbico" aria-hidden="true">${I.mark}</span><div className="mbtxt"><b>${markCount?h`<span key=${markCount} className="mbcount bump">${markCount}</span>${markCount===1?' word annotated':' words annotated'}`:'Tap any word to annotate'}</b><span>Choose Highlight or Add note right above the word</span></div><button onClick=${()=>toggleAnnotate(false)} className="mbdone">Done</button></div>`}
