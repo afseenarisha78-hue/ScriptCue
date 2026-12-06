@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07081a">
+<title>ScriptCue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600&family=Noto+Serif+Bengali:wght@500;600&family=Noto+Sans+Bengali:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<style>
+:root{--serif:'Playfair Display','Noto Serif Bengali',serif;--sans:'Inter','Noto Sans Bengali',system-ui,sans-serif}
+*{-webkit-tap-highlight-color:transparent;box-sizing:border-box}
+body{font-family:var(--sans)}
+button,textarea{font-family:inherit}
+.serif{font-family:var(--serif)}
+.fancy{font-family:var(--serif);font-style:italic;font-weight:500;color:var(--acc);letter-spacing:.01em}
+.practag{display:inline-flex;align-items:center;gap:.3rem;margin-top:.75rem;height:28px;padding:0 .8rem;border-radius:999px;font-size:.78rem;font-weight:500;color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent);border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);transition:background .25s}
+.partbtn:hover .practag{background:color-mix(in srgb,var(--acc) 28%,transparent)}
+html,body,#root{height:100%;margin:0;overflow:hidden;background:#07081a}
+button:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+
+/* hero video backdrop (welcome page): Earth -> Bangladesh -> river, plays once then settles into a dim, blurred backdrop */
+.hero{position:absolute;inset:0;overflow:hidden;pointer-events:none;isolation:isolate;opacity:0;transform:scale(1.35);transition:opacity .9s ease,transform 1.1s cubic-bezier(.5,0,.2,1)}
+.hero.on{opacity:1;transform:none;transition:opacity 1s ease,transform 1.5s cubic-bezier(.2,.8,.2,1)}
+.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:38% 50%;transform:scale(1.03);transition:filter 3.2s ease,transform 9s ease-out}
+.hero.settled video{filter:blur(3px) saturate(.8);transform:scale(1.1)}
+.hero-tint{position:absolute;inset:0;background:var(--acc);mix-blend-mode:color;opacity:.34;transition:background-color 1.2s ease}
+.hero-dim{position:absolute;inset:0;background:var(--hb0);opacity:.34;transition:opacity 3.2s ease,background-color 1.2s ease}
+.hero.settled .hero-dim{opacity:.7}
+.hero-scrim{position:absolute;inset:0;background:radial-gradient(ellipse 75% 55% at 50% 40%,color-mix(in srgb,var(--hb0) 55%,transparent),transparent 78%),linear-gradient(180deg,color-mix(in srgb,var(--hb0) 75%,transparent) 0,transparent 24%,transparent 58%,var(--hb1) 100%)}
+.hero-copy{text-shadow:0 2px 22px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.35)}
+@media (max-width:640px){.hero video{object-position:30% 50%}}
+@media (prefers-reduced-motion:reduce){.hero,.hero.on,.hero video,.hero-dim,.hero-tint{transition:none}}
+
+/* page transitions */
+.page{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.in-fwd{animation:inR .5s cubic-bezier(.2,.8,.2,1) backwards}
+.in-back{animation:inL .5s cubic-bezier(.2,.8,.2,1) backwards}
+.out-fwd{animation:outL .22s ease-in forwards}
+.out-back{animation:outR .22s ease-in forwards}
+@keyframes inR{from{opacity:0;transform:translateX(48px);filter:blur(6px)}}
+@keyframes inL{from{opacity:0;transform:translateX(-48px);filter:blur(6px)}}
+@keyframes outL{to{opacity:0;transform:translateX(-36px);filter:blur(4px)}}
+@keyframes outR{to{opacity:0;transform:translateX(36px);filter:blur(4px)}}
+.rise{animation:rise .8s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+.fade{animation:fade .35s ease backwards}@keyframes fade{from{opacity:0;transform:translateY(-6px)}}
+@keyframes breathe{50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 6px 20px rgba(0,0,0,.32)}}
+@keyframes flowcurrent{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes orbglow{0%,100%{box-shadow:0 0 6px color-mix(in srgb,var(--acc) 22%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--acc) 25%,transparent)}50%{box-shadow:0 0 11px color-mix(in srgb,var(--acc) 38%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--acc) 40%,transparent)}}
+@keyframes orbpeek{0%,100%{transform:translateY(0)}25%{transform:translateY(4px)}50%{transform:translateY(-1px)}75%{transform:translateY(3px)}}
+.orb-glow{animation:orbglow 4.5s ease-in-out infinite}
+.orb-peek{animation:orbpeek .9s ease-in-out 2}
+
+.glass{background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.1)}
+.eyebrow{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--acc);font-weight:600}
+.chip{display:inline-flex;align-items:center;height:30px;padding:0 .85rem;border-radius:999px;font-size:.8rem;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+.chipsel{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;padding:0 .9rem 0 1rem;border-radius:999px;color:var(--ink);cursor:pointer;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);transition:border-color .25s,background .25s,transform .15s}
+.chipsel:hover{border-color:color-mix(in srgb,var(--acc) 65%,transparent);background:color-mix(in srgb,var(--acc) 12%,rgba(255,255,255,.05))}.chipsel:active{transform:scale(.97)}
+.chiplbl{font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;opacity:.55}
+.chipcaret{font-size:.7rem;opacity:.6;transition:transform .25s}.chipcaret.up{transform:rotate(180deg)}
+@media (max-width:430px){.chipsel{gap:.32rem;padding:0 .65rem 0 .75rem;min-height:40px}.chiplbl{font-size:.56rem;letter-spacing:.08em}.chipsel .fancy{font-size:.92rem}}
+.chipmenu{position:absolute;top:calc(100% + 6px);left:0;min-width:180px;padding:6px;border-radius:16px;z-index:30;list-style:none;margin:0;background:color-mix(in srgb,#0d0e24 88%,transparent);box-shadow:0 18px 40px -12px rgba(0,0,0,.6)}
+.chipopt{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:42px;padding:0 .85rem;border-radius:11px;color:var(--ink);font-size:.92rem;text-align:left;transition:background .2s}
+.chipopt:hover{background:rgba(255,255,255,.08)}.chipopt.on{color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.iconbtn{width:44px;height:44px;flex:none;border-radius:999px;display:grid;place-items:center;color:var(--ink);transition:transform .15s,border-color .25s}
+.iconbtn:hover{border-color:color-mix(in srgb,var(--acc) 60%,transparent)}.iconbtn:active{transform:scale(.92)}
+.navdock{display:inline-flex;align-items:center;gap:2px;padding:4px 6px;border-radius:999px;background:color-mix(in srgb,var(--panel) 78%,rgba(255,255,255,.04));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid color-mix(in srgb,var(--acc) 22%,rgba(255,255,255,.1));box-shadow:inset 0 1px 0 var(--rim,rgba(255,255,255,.14)),0 8px 24px -10px rgba(0,0,0,.5)}
+.navact{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:64px;height:58px;padding:0 10px;border-radius:999px;flex:none;color:var(--ink);cursor:pointer;position:relative;transition:background .25s ease,transform .18s ease}
+.navact:hover{background:color-mix(in srgb,var(--acc) 13%,transparent)}
+.navact:active{transform:scale(.94)}
+.navico{width:26px;height:26px;display:grid;place-items:center;color:color-mix(in srgb,var(--acc) 55%,var(--ink));transition:color .25s ease,transform .25s cubic-bezier(.2,1.4,.4,1)}
+.navact:hover .navico{color:var(--acc);transform:translateY(-1px)}
+.navlbl{font-family:var(--serif);font-style:normal;font-weight:600;font-size:.86rem;line-height:1.1;letter-spacing:.02em;background:linear-gradient(125deg,var(--acc),var(--acc2) 70%,var(--ink));-webkit-background-clip:text;background-clip:text;color:transparent;opacity:.92;transition:opacity .25s ease,filter .25s ease}
+.navact:hover .navlbl{opacity:1;filter:brightness(1.15)}
+
+.lux{min-height:52px;padding:.7rem 1.8rem;border-radius:999px;font-size:1rem;font-weight:500;letter-spacing:.02em;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
+ position:relative;overflow:hidden;
+ background:linear-gradient(120deg,rgba(255,255,255,.09),color-mix(in srgb,var(--acc) 14%,rgba(255,255,255,.04)),color-mix(in srgb,var(--acc2) 12%,rgba(255,255,255,.06)),rgba(255,255,255,.09));
+ background-size:240% 240%;animation:flowcurrent 9s ease-in-out infinite;
+ border:1px solid color-mix(in srgb,var(--acc) 32%,rgba(255,255,255,.12));
+ box-shadow:inset 0 1px 0 var(--rim,rgba(255,255,255,.18)),0 6px 18px rgba(0,0,0,.28);backdrop-filter:blur(10px);transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .3s,filter .3s,box-shadow .3s}
+.lux::before,.card::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:0;transition:opacity .35s ease;
+ background:radial-gradient(160px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--c,var(--acc)) 20%,transparent),color-mix(in srgb,var(--acc2) 10%,transparent) 45%,transparent 75%)}
+.lux::after,.card::after{content:"";position:absolute;inset:-40%;pointer-events:none;border-radius:inherit;opacity:.55;transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .35s ease;
+ background:linear-gradient(115deg,transparent 30%,color-mix(in srgb,var(--c,var(--acc)) 14%,transparent) 48%,color-mix(in srgb,var(--acc2) 12%,transparent) 54%,transparent 72%);
+ transform:translateX(calc((var(--rx,0) * 18px) - 8%)) translateY(calc(var(--ry,0) * 8px)) rotate(-6deg)}
+.lux:hover::after,.card:hover::after{opacity:.95;transform:translateX(calc((var(--rx,0) * 34px) + 10%)) translateY(calc(var(--ry,0) * 14px)) rotate(-3deg)}
+.lux:hover::before,.card:hover::before,.lux.spot-on::before,.card.spot-on::before{opacity:1}
+.lux:hover{border-color:color-mix(in srgb,var(--acc) 65%,transparent);filter:brightness(1.06);animation-duration:4s}
+.lux:active{transform:translateY(1px) scale(.965)}
+.lux-p{border-radius:999px 999px 999px 10px;
+ background:linear-gradient(125deg,color-mix(in srgb,var(--acc) 26%,rgba(255,255,255,.06)),color-mix(in srgb,var(--acc2) 22%,rgba(255,255,255,.04)),color-mix(in srgb,var(--acc) 18%,rgba(255,255,255,.08)),color-mix(in srgb,var(--acc2) 26%,rgba(255,255,255,.05)));
+ background-size:260% 260%;animation:flowcurrent 7.5s ease-in-out infinite,breathe 6s ease-in-out infinite}
+.lux-p:hover{animation-duration:3.5s,6s}
+.lux-s{min-height:44px;padding:.45rem 1.2rem;font-size:.92rem}
+.lux .arr,.lux [aria-hidden="true"]{display:inline-block;transition:transform .28s cubic-bezier(.2,1.4,.4,1)}
+.lux:hover .arr,.lux:hover [aria-hidden="true"]{transform:translateX(4px)}
+
+.card{display:flex;align-items:center;gap:1rem;width:100%;padding:1.2rem;border-radius:22px 22px 22px 10px;text-align:left;color:var(--ink);
+ position:relative;overflow:hidden;
+ background:linear-gradient(130deg,color-mix(in srgb,var(--c) 24%,var(--cbase,rgba(12,12,26,.55))),color-mix(in srgb,var(--acc2) 14%,var(--cbase,rgba(12,12,26,.55))),color-mix(in srgb,var(--c) 20%,var(--cbase,rgba(12,12,26,.55))));
+ background-size:220% 220%;animation:flowcurrent 10s ease-in-out infinite;
+ border:1px solid color-mix(in srgb,var(--c) 36%,rgba(255,255,255,.1));
+ backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 var(--rim,rgba(255,255,255,.16)),0 10px 28px -12px rgba(0,0,0,.45);transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .25s}
+.card:hover{transform:translateY(-3px);animation-duration:4.5s;border-color:color-mix(in srgb,var(--c) 72%,transparent);box-shadow:inset 0 1px 0 var(--rim,rgba(255,255,255,.22)),0 16px 36px -14px color-mix(in srgb,var(--c) 55%,transparent)}
+.card:active{transform:translateY(1px) scale(.975)}
+.cardicon{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--c) 28%,rgba(0,0,0,.22));border:1px solid color-mix(in srgb,var(--c) 58%,transparent);color:#fff;transition:transform .28s cubic-bezier(.2,1.4,.4,1)}
+.card:hover .cardicon{transform:translateY(-2px) rotate(-3deg)}
+.arrow{opacity:.45;font-size:1.25rem;transition:transform .28s cubic-bezier(.2,1.4,.4,1),opacity .25s}.card:hover .arrow{opacity:1;transform:translateX(5px)}
+
+.segwrap{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.11);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.segpill{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;pointer-events:none;
+ background:linear-gradient(125deg,color-mix(in srgb,var(--acc) 28%,rgba(255,255,255,.05)),color-mix(in srgb,var(--acc2) 20%,rgba(255,255,255,.03)),color-mix(in srgb,var(--acc) 24%,rgba(255,255,255,.06)));
+ background-size:220% 220%;animation:flowcurrent 7s ease-in-out infinite;
+ border:1px solid color-mix(in srgb,var(--acc) 48%,rgba(255,255,255,.12));
+ box-shadow:inset 0 1px 0 var(--rim,rgba(255,255,255,.22)),0 4px 14px rgba(0,0,0,.28);
+ transition:transform .48s cubic-bezier(.22,1.25,.36,1)}
+.segpill.right{transform:translateX(100%)}
+.segpill.stretch{animation:flowcurrent 7s ease-in-out infinite,pillstretch .38s ease}
+@keyframes pillstretch{40%{scale:1.05 .92}}
+.segbtn{position:relative;z-index:1;min-height:40px;padding:0 1.15rem;border-radius:999px;font-size:.9rem;font-weight:500;color:var(--ink);opacity:.62;transition:opacity .3s,color .3s,transform .18s}
+.segbtn:hover{opacity:.9}.segbtn:active{transform:scale(.97)}
+.segbtn.on{opacity:1;color:var(--ink);text-shadow:0 1px 8px color-mix(in srgb,var(--acc) 35%,transparent)}
+.partbtn{display:block;width:100%;text-align:left;padding:1rem 1.1rem;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:var(--ink);transition:border-color .25s,background .25s,transform .18s}
+.partbtn:hover{border-color:color-mix(in srgb,var(--acc) 60%,transparent);background:rgba(255,255,255,.07)}.partbtn:active{transform:scale(.98)}
+.partsplit{animation:partsplit .46s cubic-bezier(.2,.85,.25,1) var(--stagger,0ms) backwards}
+@keyframes partsplit{from{opacity:0;transform:translateY(14px) scale(.975);filter:blur(2px)}}
+.partmerge{animation:partmerge .42s cubic-bezier(.2,.85,.25,1) backwards}
+@keyframes partmerge{from{opacity:.5;transform:scale(.988);letter-spacing:.005em}}
+
+.ann{line-height:2.6}
+.badge{display:inline-flex;align-items:center;gap:.25em;margin:0 .35em;padding:.1em .62em;border-radius:999px;font-family:var(--sans);font-size:.62em;font-weight:500;vertical-align:.15em;white-space:nowrap;color:var(--acc);
+ background:color-mix(in srgb,var(--acc) 12%,transparent);border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);cursor:pointer;transition:transform .15s,background .2s}
+.badge:hover{transform:scale(1.05);background:color-mix(in srgb,var(--acc) 24%,transparent)}
+.b2{background:color-mix(in srgb,var(--acc) 22%,transparent);border-color:color-mix(in srgb,var(--acc) 65%,transparent)}
+.b3{background:color-mix(in srgb,var(--acc) 34%,transparent);border-color:var(--acc);color:var(--ink)}
+.note{display:inline-block;font-family:var(--sans);font-size:.65em;font-style:italic;opacity:.75;margin:0 .3em;padding:.05em .45em;border-radius:8px;background:rgba(255,255,255,.05);border:1px dashed rgba(255,255,255,.18);cursor:pointer;transition:all .2s}
+.note:hover{opacity:1;border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.note.mine{font-style:normal;opacity:.95;border-style:solid;border-color:color-mix(in srgb,var(--acc2) 60%,transparent);background:color-mix(in srgb,var(--acc2) 14%,transparent)}
+.preview-only{opacity:.78;background:rgba(255,255,255,.03)}
+.preview-only .badge{cursor:default;pointer-events:none;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.16);color:color-mix(in srgb,var(--acc) 75%,var(--ink))}
+.preview-only .note{cursor:default;pointer-events:none;background:transparent;border-color:rgba(255,255,255,.14);opacity:.65}
+/* marked words: subtle editorial ink & whisper underline */
+.wd{border-radius:.22em;transition:background-color .22s ease,color .22s ease,box-shadow .22s ease;-webkit-tap-highlight-color:transparent}
+.wd-mm{cursor:pointer;padding:0 .06em;margin:0 -.06em}
+@media(hover:hover){.wd-mm:not(.wd-on):hover{background-color:color-mix(in srgb,var(--acc) 12%,transparent)}}
+.wd-mm:not(.wd-on):active{background-color:color-mix(in srgb,var(--acc) 22%,transparent)}
+.wd-on{font-weight:500;cursor:pointer;position:relative;color:color-mix(in srgb,var(--acc) 32%,var(--ink));padding:0 .12em;margin:0 -.12em;border-radius:.25em;background:color-mix(in srgb,var(--acc) 11%,transparent);box-shadow:inset 0 -1.5px 0 color-mix(in srgb,var(--acc) 62%,transparent);animation:hlsweep .32s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes hlsweep{from{background:transparent;box-shadow:inset 0 0 0 transparent}}
+.wd-on:hover,.wd-on:focus-visible{background:color-mix(in srgb,var(--acc) 20%,transparent);box-shadow:inset 0 -2px 0 var(--acc);color:var(--ink)}
+.wd-note{box-shadow:inset 0 -1.5px 0 var(--acc),0 2px 10px -4px color-mix(in srgb,var(--acc) 35%,transparent)}
+.wd-sel{background:color-mix(in srgb,var(--acc) 26%,transparent)!important;box-shadow:0 0 0 1.5px var(--acc)!important;color:var(--ink)!important}
+.wd-tip{position:absolute;left:50%;bottom:calc(100% + 7px);transform:translateX(-50%) translateY(4px);opacity:0;pointer-events:none;font-family:var(--sans);font-size:.52em;font-weight:400;font-style:normal;line-height:1.35;letter-spacing:.01em;color:var(--ink);background:color-mix(in srgb,#0c0d22 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);border-radius:10px;padding:.32em .62em;max-width:210px;width:max-content;white-space:normal;text-align:left;box-shadow:0 10px 26px -8px rgba(0,0,0,.6);z-index:25;transition:opacity .2s ease,transform .2s ease}
+@media(hover:hover){.wd-on:hover .wd-tip,.wd-on:focus-visible .wd-tip{opacity:1;transform:translateX(-50%) translateY(0)}}
+/* while annotating, everything except the words steps back */
+.phrase .badge,.phrase .note,.phrase .cue,.ptxt::before{transition:opacity .3s,filter .3s}
+.glass.marking .phrase .badge,.glass.marking .phrase .note,.glass.marking .phrase .cue{opacity:.14!important;filter:grayscale(1);pointer-events:none}
+.marking .ptxt::before{opacity:.15}
+.marking .phrases::before{opacity:.35}
+/* floating micro-pill for word action (Highlight / Add note) */
+.wpill-bg{position:fixed;inset:0;z-index:47;background:transparent}
+.wpill{position:fixed;z-index:48;display:inline-flex;align-items:center;gap:4px;padding:4px;border-radius:999px;color:var(--ink);background:color-mix(in srgb,#0c0d22 90%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid color-mix(in srgb,var(--acc) 48%,transparent);box-shadow:0 14px 34px -8px rgba(0,0,0,.65),0 0 0 4px color-mix(in srgb,var(--acc) 8%,transparent);animation:popin .22s cubic-bezier(.2,.9,.25,1.2) backwards}
+.wpill-btn{display:inline-flex;align-items:center;gap:.35rem;height:34px;padding:0 .8rem;border-radius:999px;font-size:.82rem;font-weight:500;white-space:nowrap;color:var(--ink);transition:background .2s,color .2s,transform .15s}
+.wpill-btn:hover{background:color-mix(in srgb,var(--acc) 20%,transparent);color:var(--acc)}
+.wpill-btn:active{transform:scale(.95)}
+.wpill-btn.primary{background:var(--acc);color:#0b0b18;font-weight:600}
+.wpill-btn.primary:hover{filter:brightness(1.08);background:var(--acc);color:#0b0b18}
+.wpill-sep{width:1px;height:18px;background:rgba(255,255,255,.14)}
+/* floating annotate bar */
+.markbar{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));z-index:40;transform:translateX(-50%);width:min(520px,calc(100% - 32px));display:flex;align-items:center;gap:.75rem;padding:.55rem .55rem .55rem 1rem;border-radius:999px;color:var(--ink);background:color-mix(in srgb,#0c0d22 82%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);box-shadow:0 18px 44px -12px rgba(0,0,0,.6),0 0 0 6px color-mix(in srgb,var(--acc) 7%,transparent);animation:barup .45s cubic-bezier(.2,.9,.25,1.15) backwards}
+@keyframes barup{from{opacity:0;transform:translate(-50%,24px) scale(.96)}}
+.markbar .mbico{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#0b0b18;background:linear-gradient(135deg,var(--acc),var(--acc2));position:relative}
+.markbar .mbico svg{width:17px;height:17px}
+.markbar .mbico::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid var(--acc);opacity:0;animation:mbping 2.2s ease-out infinite}
+@keyframes mbping{0%{opacity:.7;transform:scale(.85)}100%{opacity:0;transform:scale(1.35)}}
+.markbar .mbtxt{flex:1;min-width:0;line-height:1.2}
+.markbar .mbtxt b{display:block;font-size:.9rem;font-weight:600}
+.markbar .mbtxt span{display:block;font-size:.74rem;opacity:.62;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.markbar .mbcount{display:inline-block;color:var(--acc);font-variant-numeric:tabular-nums}
+.markbar .mbcount.bump{animation:bump .35s ease}
+@keyframes bump{40%{transform:scale(1.35)}}
+.markbar .mbdone{flex:none;min-height:40px;padding:0 1.15rem;border-radius:999px;font-size:.88rem;font-weight:600;color:#0b0b18;background:var(--acc);transition:transform .15s,filter .2s}
+.markbar .mbdone:hover{filter:brightness(1.1)}.markbar .mbdone:active{transform:scale(.95)}
+@media (prefers-reduced-motion:reduce){.wd-on,.markbar,.markbar .mbico::after{animation:none}}
+.tool.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,transparent)}
+/* quiet secondary buttons: one shared size and shape for every toolbar / secondary action */
+.qbtn{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:42px;padding:0 1rem;border-radius:999px;font-size:.88rem;white-space:nowrap;color:var(--ink);position:relative;overflow:hidden;z-index:0;
+ background:linear-gradient(120deg,rgba(255,255,255,.04),color-mix(in srgb,var(--acc) 9%,rgba(255,255,255,.03)),rgba(255,255,255,.05));background-size:220% 220%;animation:flowcurrent 11s ease-in-out infinite;
+ border:1px solid rgba(255,255,255,.13);box-shadow:inset 0 1px 0 var(--rim,rgba(255,255,255,.12));transition:border-color .25s,color .25s,transform .18s}
+.qbtn::before,.tchip::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 14%,transparent),color-mix(in srgb,var(--acc2) 10%,transparent));transform:translateX(-102%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.qbtn:hover::before,.tchip:hover::before{transform:translateX(0)}
+.qbtn:hover{border-color:color-mix(in srgb,var(--acc) 58%,transparent)}.qbtn:active{transform:translateY(1px) scale(.965)}
+.qbtn.on{border-color:var(--acc);color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.qbtn svg{width:17px;height:17px;flex:none}
+.ghost{display:inline-flex;align-items:center;min-height:40px;padding:0 .75rem;border-radius:999px;font-size:.85rem;color:var(--ink);opacity:.62;transition:opacity .2s,background .2s}
+.ghost:hover{opacity:1;background:rgba(255,255,255,.06)}
+.resetbtn .rot{display:inline-grid;place-items:center;transition:transform .55s cubic-bezier(.4,0,.2,1)}
+.resetbtn:hover .rot{transform:rotate(-180deg)}.resetbtn.spin .rot{transform:rotate(-360deg)}
+.resetbtn .cnt{min-width:1.25rem;height:1.25rem;font-size:.68rem}
+@media (prefers-reduced-motion:reduce){.resetbtn .rot{transition:none}}
+.stat{display:flex;align-items:baseline;gap:.35rem;font-size:.8rem}.stat b{font-family:var(--serif);font-weight:500;font-size:1.35rem;color:var(--acc)}.stat span{opacity:.6}
+.sdiv{width:1px;height:1.4rem;background:rgba(255,255,255,.14)}
+/* From Uiverse.io by vinodjangid07 - https://uiverse.io/vinodjangid07/bitter-eagle-34
+   MIT License, Copyright (c) Smit-Prajapati, Smit-Prajapati (Smit Prajapati), vinodjangid07 (Vinod Jangid) */
+.infocard{position:relative;width:176px;height:176px;border-radius:28px;overflow:hidden;cursor:pointer;flex:none;box-shadow:0 14px 34px -8px rgba(0,0,0,.7),inset 0 1px 0 var(--rim,rgba(255,255,255,.32));transition:transform 1s ease-in-out,box-shadow .6s ease,border-color .4s ease;border:1.5px solid color-mix(in srgb,var(--acc) 75%,rgba(255,255,255,.4))}
+.infocard-bg{position:absolute;inset:0;background:linear-gradient(140deg,color-mix(in srgb,var(--acc) 42%,#090a18) 0%,color-mix(in srgb,var(--acc2) 34%,#0f1024) 55%,#060712 100%)}
+.infocard-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 82% 16%,color-mix(in srgb,var(--acc) 48%,transparent),transparent 65%)}
+.infocard-logo{position:absolute;right:50%;bottom:50%;transform:translate(50%,50%);transition:all .6s ease-in-out;font-family:var(--serif);font-size:1.45rem;font-weight:700;color:#ffffff;letter-spacing:2.5px;text-shadow:0 2px 10px rgba(0,0,0,.85),0 0 22px color-mix(in srgb,var(--acc) 70%,transparent);pointer-events:none;z-index:5}
+.infocard-box{position:absolute;padding:9px 13px 0 0;text-align:right;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1.5px solid color-mix(in srgb,var(--acc) 80%,rgba(255,255,255,.85));border-right:1.5px solid color-mix(in srgb,var(--acc2) 70%,rgba(255,255,255,.65));border-radius:10% 13% 42% 0%/10% 12% 75% 0%;box-shadow:rgba(0,0,0,.55) -6px 6px 22px 0px;transform-origin:bottom left;transition:all 1s ease-in-out}
+.infocard-box::before{content:"";position:absolute;inset:0;border-radius:inherit;opacity:0;transition:all .5s ease-in-out;z-index:0}
+.infocard-stat{position:relative;z-index:1;display:inline-flex;flex-direction:row;align-items:baseline;justify-content:flex-end;gap:5px;white-space:nowrap;line-height:1;color:#ffffff;text-shadow:0 1px 6px rgba(0,0,0,.85);transition:all .4s ease-in-out}
+.infocard-stat b{font-family:var(--serif);font-size:1.22rem;font-weight:700;color:color-mix(in srgb,var(--acc) 78%,#ffffff)}
+.infocard-stat span{font-size:.82rem;font-weight:600;text-transform:lowercase;letter-spacing:.02em;color:#ffffff;opacity:.96}
+.infocard-box:hover .infocard-stat{filter:brightness(1.12);transform:translateX(-2px)}
+.infocard-b1{width:93%;height:93%;bottom:-93%;left:-93%;z-index:1;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 32%,#0b0c1e),color-mix(in srgb,var(--acc2) 22%,#080917))}
+.infocard-b1::before{background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 52%,#101129),color-mix(in srgb,var(--acc2) 38%,#0c0d21))}
+.infocard-b1:hover::before{opacity:1}
+.infocard-b2{width:69%;height:69%;bottom:-69%;left:-69%;transition-delay:.2s;z-index:2;background:linear-gradient(135deg,color-mix(in srgb,var(--acc2) 38%,#0e1024),color-mix(in srgb,var(--acc) 24%,#0a0b1c))}
+.infocard-b2::before{background:linear-gradient(135deg,color-mix(in srgb,var(--acc2) 58%,#131530),color-mix(in srgb,var(--acc) 40%,#0d0e24))}
+.infocard-b2:hover::before{opacity:1}
+.infocard-b3{width:46%;height:46%;bottom:-46%;left:-46%;transition-delay:.4s;z-index:3;padding:8px 10px 0 0;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 45%,#120f29),color-mix(in srgb,var(--acc2) 32%,#0d0b20))}
+.infocard-b3::before{background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 65%,#171333),color-mix(in srgb,var(--acc2) 48%,#110e29))}
+.infocard-b3:hover::before{opacity:1}
+.infocard-b3 .infocard-stat b{font-size:1.12rem}
+.infocard-b3 .infocard-stat span{font-size:.76rem}
+.infocard-b4{width:19%;height:19%;bottom:-19%;left:-19%;transition-delay:.6s;z-index:4;padding:0;background:linear-gradient(135deg,var(--acc),var(--acc2))}
+.infocard:hover,.infocard.open,.infocard:focus-within{transform:scale(1.06);border-color:var(--acc);box-shadow:0 18px 40px -8px color-mix(in srgb,var(--acc) 55%,rgba(0,0,0,.75)),inset 0 1px 0 rgba(255,255,255,.4)}
+.infocard:hover .infocard-box,.infocard.open .infocard-box,.infocard:focus-within .infocard-box{bottom:-1px;left:-1px}
+.infocard:hover .infocard-logo,.infocard.open .infocard-logo,.infocard:focus-within .infocard-logo{right:8px;bottom:auto;top:7px;transform:none;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;padding:2px 7px;border-radius:999px;background:rgba(6,7,18,.68);border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);color:var(--acc);text-shadow:none}
+@media (max-width:420px){.infocard{width:162px;height:162px}.infocard:hover .infocard-logo,.infocard.open .infocard-logo,.infocard:focus-within .infocard-logo{right:7px;top:6px;font-size:.62rem}}
+.cnt{display:inline-grid;place-items:center;min-width:1.4rem;height:1.4rem;padding:0 .35rem;border-radius:999px;font-size:.72rem;font-weight:600;background:var(--acc);color:#0b0b18}
+/* notes panel: bottom sheet on phones, sticky side panel on wide screens */
+.npanel{position:fixed;left:0;right:0;bottom:0;z-index:45;max-height:62dvh;overflow-y:auto;border-radius:24px 24px 0 0;padding:1.25rem 1.25rem max(1.25rem,env(safe-area-inset-bottom));color:var(--ink);background:color-mix(in srgb,#0c0d22 90%,transparent);box-shadow:0 -18px 50px rgba(0,0,0,.5);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.npanel.closed{transform:translateY(105%);pointer-events:none}
+@media(min-width:1024px){.npanel{position:sticky;top:6rem;max-height:calc(100dvh - 8rem);border-radius:24px;z-index:auto;box-shadow:0 18px 40px -16px rgba(0,0,0,.5)}.npanel.closed{display:none}}
+.nfield{width:100%;border-radius:12px;padding:.6rem .75rem;font-size:.92rem;line-height:1.45;outline:none;resize:vertical;color:var(--ink);background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.1);transition:border-color .2s}
+.nfield[type=number]{-moz-appearance:textfield;appearance:textfield}
+.nfield[type=number]::-webkit-inner-spin-button,.nfield[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.nfield:focus{border-color:var(--acc)}.nfield::placeholder{color:var(--ink);opacity:.4}
+.wcard{border-radius:16px;padding:.75rem;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);transition:border-color .3s}
+.wcard.hot{border-color:var(--acc)}
+.tchip{min-height:40px;padding:0 .9rem;border-radius:999px;font-size:.88rem;color:var(--ink);position:relative;overflow:hidden;z-index:0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);transition:border-color .25s,color .25s,transform .18s}
+.tchip:hover{border-color:color-mix(in srgb,var(--acc) 60%,transparent)}.tchip:active{transform:scale(.965)}.tchip.on{border-color:var(--acc);color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.tchip.mine{border-color:color-mix(in srgb,var(--acc2) 55%,transparent)}
+.note.note-add{display:inline-flex;align-items:center;gap:.3em;padding:.1em .7em .1em .55em;margin:0 .35em 0 0;border-radius:999px;font-style:normal;font-size:.6em;vertical-align:.1em;opacity:.8;color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent);border:1px solid color-mix(in srgb,var(--acc) 50%,transparent);box-shadow:0 1px 0 rgba(255,255,255,.08) inset}
+.note.note-add .plus{font-size:1.2em;line-height:1;font-weight:600}
+.note.note-add:hover,.note.note-add:focus-visible,.ann:hover .note.note-add{opacity:1;background:color-mix(in srgb,var(--acc) 22%,transparent);border-color:var(--acc)}
+.note.note-add:active{transform:scale(.94)}
+.ann .note{margin-left:0}
+.cut{display:inline-flex;align-items:center;justify-content:center;margin:0 .3em;width:1.7em;height:1.7em;border-radius:999px;font-size:.55em;vertical-align:.25em;border:1px dashed rgba(255,255,255,.28);color:var(--ink);opacity:.45;transition:opacity .2s,border-color .2s,background .2s,transform .15s}
+.cut:hover,.cut:focus-visible{opacity:1;border-color:var(--acc);background:rgba(255,255,255,.08);transform:scale(1.1)}
+.cut.strong{opacity:.75;border-style:solid}
+.joinbtn{font-size:.72rem;padding:.3rem .75rem;border-radius:999px;border:1px solid rgba(255,255,255,.18);color:var(--ink);opacity:.8;transition:opacity .2s,border-color .2s}
+.joinbtn:hover{opacity:1;border-color:var(--acc)}
+.editpart{border:1px dashed rgba(255,255,255,.18);border-radius:18px;padding:1rem 1.1rem}
+.stepper{display:inline-flex;align-items:center;gap:.35rem;border-radius:999px;padding:4px}
+.stepbtn{width:36px;height:36px;border-radius:999px;font-size:1.2rem;color:var(--ink);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);transition:transform .15s,border-color .25s}
+.stepbtn:hover{border-color:var(--acc)}.stepbtn:active{transform:scale(.9)}.stepbtn:disabled{opacity:.3}
+.stepnum{width:2.6rem;height:36px;text-align:center;font-size:1.2rem;border-radius:10px;background:transparent;color:var(--acc);border:none;outline:none;-moz-appearance:textfield}
+.stepnum::-webkit-inner-spin-button,.stepnum::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.spark{position:absolute;left:50%;top:50%;font-size:var(--s);line-height:1;pointer-events:none;text-shadow:0 0 12px currentColor;animation:burst 1.8s cubic-bezier(.2,.8,.2,1) var(--d) infinite backwards}
+@keyframes burst{0%{transform:translate(-50%,-50%) scale(0) rotate(0);opacity:1}60%{opacity:1}100%{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1) rotate(200deg);opacity:0}}
+.popin{animation:popin .65s cubic-bezier(.2,1.5,.4,1) both}@keyframes popin{from{opacity:0;transform:scale(.5)}}
+.twinkle{display:inline-block;animation:tw 1.4s ease-in-out infinite}@keyframes tw{50%{opacity:.35;transform:scale(.7) rotate(45deg)}}
+/* ---------- motion layer ---------- */
+/* word-by-word masked heading reveal */
+.rv{display:inline-block;overflow:hidden;vertical-align:bottom;padding:0 .04em .12em;margin:0 -.04em -.12em}
+.rv>*{display:inline-block;animation:rvup .9s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes rvup{from{transform:translateY(108%) rotate(4deg);opacity:0}}
+/* logo pause bars breathe */
+.lb1,.lb2{transform-box:fill-box;transform-origin:center bottom;animation:lbar 2.6s ease-in-out infinite}.lb2{animation-delay:.35s}
+@keyframes lbar{50%{transform:scaleY(.5)}}
+/* live demo on the welcome page */
+.demo{position:relative;overflow:hidden}
+.demo::after{content:"";position:absolute;inset:auto 0 0 0;height:2px;background:linear-gradient(90deg,transparent,var(--acc),transparent);opacity:.5;animation:scanline 4s ease-in-out infinite}
+@keyframes scanline{0%,100%{transform:translateX(-60%)}50%{transform:translateX(60%)}}
+.dw{transition:opacity .45s ease,color .45s ease,text-shadow .45s ease;opacity:.28}
+.dw.past{opacity:.62}
+.dw.now{opacity:1;text-shadow:0 0 18px color-mix(in srgb,var(--acc) 45%,transparent)}
+.dpause{position:relative;display:inline-flex;align-items:center;gap:.3em;margin:0 .4em 0 .1em;padding:.08em .6em;border-radius:999px;font-family:var(--sans);font-size:.55em;vertical-align:.25em;overflow:hidden;isolation:isolate;color:var(--acc);border:1px solid color-mix(in srgb,var(--acc) 35%,transparent);opacity:.45;transition:opacity .3s,transform .3s}
+.dpause i{position:absolute;inset:0;transform-origin:left;transform:scaleX(0);background:color-mix(in srgb,var(--acc) 30%,transparent);z-index:-1}
+.dpause.on{opacity:1;transform:scale(1.08)}
+.dpause.on i{animation:dfill var(--dur) linear forwards}
+@keyframes dfill{to{transform:scaleX(1)}}
+.dstate{display:inline-flex;align-items:center;gap:.45rem;font-size:.75rem;opacity:.75}
+.dstate b{width:7px;height:7px;border-radius:50%;background:var(--acc);animation:dblink 1.1s ease-in-out infinite}
+.dstate.hold b{animation:none;opacity:.4}
+@keyframes dblink{50%{opacity:.25;transform:scale(.7)}}
+/* phrase-per-line script layout: more room, gap grows with pause length */
+.phrases{position:relative;padding-left:1.25rem}
+.phrases::before{content:"";position:absolute;left:.3rem;top:.5em;bottom:.6em;width:1px;background:linear-gradient(to bottom,color-mix(in srgb,var(--acc) 45%,transparent),rgba(255,255,255,.06));transform-origin:top;animation:railgrow 1.1s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes railgrow{from{transform:scaleY(0)}}
+.phrase{margin-bottom:var(--gap,.9rem)}
+.phrase:last-child{margin-bottom:0}
+.phr-in{animation:phrin .6s cubic-bezier(.2,.8,.2,1) calc(var(--i,0) * 70ms + 80ms) backwards}
+@keyframes phrin{from{opacity:0;transform:translateX(-10px);filter:blur(3px)}}
+.ptxt{position:relative;line-height:1.6}
+.ptxt::before{content:"";position:absolute;left:calc(-.95rem - 3.5px);top:.62em;width:7px;height:7px;border-radius:50%;background:var(--acc);opacity:.55;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 14%,transparent)}
+.phrase:hover .ptxt::before{opacity:1}
+.cue{line-height:1.25;margin-bottom:.28rem;display:flex;align-items:center}
+/* borderless stage-whisper eyebrow tone cues */
+.phrase .note{display:inline-flex;align-items:center;flex-wrap:wrap;gap:.35em;max-width:100%;text-align:left;line-height:1.35;font-size:.54em;margin:0;padding:.12em .25em;border-radius:6px;background:transparent;border:none;font-style:italic;letter-spacing:.015em;color:color-mix(in srgb,var(--acc) 76%,var(--ink));opacity:.78;transition:opacity .22s ease,color .22s ease,background-color .22s ease}
+.phrase .note:hover,.phrase .note:focus-visible{opacity:1;color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.phrase .note.mine{font-style:normal;opacity:.92;color:color-mix(in srgb,var(--acc2) 82%,var(--ink))}
+.phrase .note.mine:hover,.phrase .note.mine:focus-visible{color:var(--acc2);background:color-mix(in srgb,var(--acc2) 12%,transparent)}
+.tone-key{font-style:normal;font-weight:600;font-size:.86em;letter-spacing:.11em;text-transform:uppercase;color:var(--acc)}
+.phrase .note.mine .tone-key{color:var(--acc2)}
+.tone-sep{opacity:.4;font-style:normal}
+.tone-detail{opacity:.88}
+/* minimal mode: concise keyword tag, full coaching direction glides open on hover/focus */
+.phrases.tone-min .tone-sep,.phrases.tone-min .tone-detail{display:inline-block;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;vertical-align:bottom;transition:max-width .35s cubic-bezier(.2,.8,.2,1),opacity .25s ease}
+@media(hover:hover){.phrases.tone-min .phrase:hover .tone-sep,.phrases.tone-min .phrase:hover .tone-detail,.phrases.tone-min .note:focus-visible .tone-sep,.phrases.tone-min .note:focus-visible .tone-detail{max-width:34em;opacity:.92}}
+/* clean rehearsal mode: hide tone cues & +Tone triggers so only pauses remain */
+.phrases.tone-clean .cue,.phrases.tone-clean .note-add{display:none!important}
+/* clean Tones dropdown button */
+.tonesel{display:inline-flex;align-items:center;gap:.5rem;min-height:42px;padding:0 1rem;border-radius:999px;color:var(--ink);cursor:pointer;position:relative;overflow:hidden;
+ background:linear-gradient(125deg,color-mix(in srgb,var(--acc) 18%,rgba(255,255,255,.07)),color-mix(in srgb,var(--acc2) 12%,rgba(255,255,255,.04)),color-mix(in srgb,var(--acc) 16%,rgba(255,255,255,.08)));
+ background-size:220% 220%;animation:flowcurrent 9s ease-in-out infinite;
+ border:1px solid color-mix(in srgb,var(--acc) 55%,rgba(255,255,255,.2));
+ box-shadow:inset 0 1px 0 var(--rim,rgba(255,255,255,.22)),0 6px 18px -6px rgba(0,0,0,.45),0 0 16px -6px color-mix(in srgb,var(--acc) 35%,transparent);
+ backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+ transition:border-color .25s,background .25s,transform .15s,box-shadow .25s,filter .25s}
+.tonesel:hover{border-color:var(--acc);filter:brightness(1.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 8px 22px -6px rgba(0,0,0,.55),0 0 20px -4px color-mix(in srgb,var(--acc) 48%,transparent)}
+.tonesel:active{transform:translateY(1px) scale(.96)}
+.tonesel-lbl{font-size:.66rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);opacity:.85}
+.tonesel-val{font-family:var(--serif);font-style:normal;font-weight:600;font-size:.96rem;color:var(--acc);letter-spacing:.01em;text-shadow:0 1px 10px color-mix(in srgb,var(--acc) 35%,transparent)}
+.tonesel-caret{font-size:.75rem;color:var(--acc);opacity:.9;transition:transform .25s}.tonesel-caret.up{transform:rotate(180deg)}
+.tonemenu{position:absolute;top:calc(100% + 8px);right:0;width:248px;padding:6px;border-radius:18px;z-index:35;background:color-mix(in srgb,#0c0d22 93%,transparent);box-shadow:0 20px 44px -12px rgba(0,0,0,.68);border:1px solid color-mix(in srgb,var(--acc) 30%,rgba(255,255,255,.12))}
+.toneopt{display:flex;align-items:center;justify-content:space-between;gap:.65rem;width:100%;padding:.55rem .75rem;border-radius:12px;text-align:left;color:var(--ink);transition:background .2s,transform .15s}
+.toneopt:hover{background:rgba(255,255,255,.08)}
+.toneopt:active{transform:scale(.97)}
+.toneopt.on{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}
+.toneopt-title{display:block;font-size:.88rem;font-weight:600;line-height:1.2}
+.toneopt-desc{display:block;font-size:.72rem;opacity:.62;line-height:1.25;margin-top:2px;color:var(--ink)}
+.phrase .badge{font-size:.55em;vertical-align:.2em;margin:0 .1em 0 .45em;padding:.18em .7em}
+.phrase .note.note-add{font-size:.5em;margin:0 0 0 .4em;vertical-align:.25em;padding:.1em .55em;border-radius:999px;border:1px solid color-mix(in srgb,var(--acc) 35%,transparent)}
+@media (hover:hover){.phrase .note-add{opacity:0!important;transition:opacity .2s}.phrase:hover .note-add,.phrase .note-add:focus-visible{opacity:.85!important}}
+@media (hover:none){.phrase .note.note-add{opacity:.45}}
+.wpop-word{font-size:1.3rem;font-weight:700;background-image:linear-gradient(100deg,color-mix(in srgb,var(--acc) 48%,transparent),color-mix(in srgb,var(--acc2) 38%,transparent));background-repeat:no-repeat;background-position:0 88%;background-size:100% .42em;padding:0 .1em}
+.wpop-x{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;opacity:.55;transition:opacity .2s,background .2s}.wpop-x:hover{opacity:1;background:rgba(255,255,255,.08)}.wpop-x svg{width:16px;height:16px}
+.wpop-in{display:block;width:100%;margin-top:.6rem;resize:none;border-radius:12px;padding:.6rem .7rem;font-size:.95rem;line-height:1.45;outline:none;color:var(--ink);background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1);transition:border-color .2s}
+.wpop-in:focus{border-color:var(--acc)}.wpop-in::placeholder{color:var(--ink);opacity:.4}
+.wpop-rm{font-size:.78rem;opacity:.55;min-height:34px;padding:0 .25rem;transition:opacity .2s,color .2s}.wpop-rm:hover{opacity:1;color:#ff8a9a}
+.wpop-ok{min-height:36px;padding:0 1.1rem;border-radius:999px;font-size:.85rem;font-weight:600;color:#0b0b18;background:var(--acc);transition:transform .15s,filter .2s}.wpop-ok:hover{filter:brightness(1.1)}.wpop-ok:active{transform:scale(.95)}
+/* compact word rows in the notes panel */
+.wrow{border-radius:14px;padding:.55rem .7rem .6rem;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);transition:border-color .3s}
+.wrow.hot,.wrow:focus-within{border-color:color-mix(in srgb,var(--acc) 60%,transparent)}
+.wrow-w{font-weight:700;font-size:1.05rem}
+.wrow-x{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;opacity:.4;transition:opacity .2s}.wrow-x:hover{opacity:1}.wrow-x svg{width:14px;height:14px}
+.wrow-in{display:block;width:100%;margin-top:.15rem;background:transparent;border:0;outline:none;font-size:.88rem;color:var(--ink);opacity:.85;padding:.15rem 0}
+.wrow-in::placeholder{color:var(--ink);opacity:.38}
+.navtip svg{transition:transform .3s}.navtip:hover svg{transform:rotate(-12deg) scale(1.08)}
+@media (prefers-reduced-motion:reduce){.wpop,.wpop.sheet{animation:none}}
+/* toolbar */
+.toolbar{display:flex;gap:.5rem}
+@media (max-width:639px){.toolbar .qbtn{flex:1 1 0;padding:0 .6rem;font-size:.84rem}}
+/* round progress, completion check, textarea focus */
+.barfill{transform-origin:left;animation:barfill .7s cubic-bezier(.2,.8,.2,1) .15s backwards}
+@keyframes barfill{from{transform:scaleX(0)}}
+.checkdraw circle{fill:none;stroke:var(--acc);stroke-width:2;stroke-dasharray:160;stroke-dashoffset:160;animation:draw .8s cubic-bezier(.6,0,.2,1) forwards;opacity:.6}
+.checkdraw path{fill:none;stroke:var(--acc);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:draw .5s cubic-bezier(.6,0,.2,1) .65s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.scriptbox{transition:border-color .3s,box-shadow .4s}
+.scriptbox:focus{border-color:color-mix(in srgb,var(--acc) 55%,transparent)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 12%,transparent),0 0 40px -10px color-mix(in srgb,var(--acc) 45%,transparent)}
+.statpop{animation:statpop .7s cubic-bezier(.2,1.4,.4,1) backwards}
+@keyframes statpop{from{opacity:0;transform:translateY(8px) scale(.9)}}
+@media (prefers-reduced-motion:reduce){.page,.rise,.fade,.lux,.lux-p,.card,.qbtn,.rv>*,.lb1,.lb2,.demo::after,.phr-in,.phrases::before,.partlabel::after,.pbars i,.barfill,.statpop,.dstate b{animation:none!important}.checkdraw circle,.checkdraw path{animation:none;stroke-dashoffset:0}}
+
+/* animated theme scenes */
+.scene{position:absolute;inset:0;overflow:hidden;pointer-events:none;transition:opacity 1.2s ease}
+.scene-base{position:absolute;inset:0;width:100%;height:100%}
+.scene-img{background-size:cover;background-position:center;transform:scale(1.04);animation:sceneDrift 40s ease-in-out infinite alternate}
+@keyframes sceneDrift{from{transform:scale(1.04) translate3d(0,0,0)}to{transform:scale(1.11) translate3d(-1.2%,-1%,0)}}
+@media (min-width:900px){.scene-base{filter:blur(1.6px)}}
+@media (prefers-reduced-motion:reduce){.scene-img{animation:none}}
+/* ---- nav sizing: one set of tokens, tuned per screen so bigger buttons never push the page down ----
+   Rule: dock height (button + 10px) must stay under the header row height, and the header is fixed/overlaid,
+   so page content offsets (pt-24 / pt-28 / pt-40) never need to change. */
+:root{--nb-h:50px;--nb-w:52px;--nb-ico:22px;--nb-lbl:.72rem;--nb-orb:1.1;--nb-row:76px}
+@media (min-width:481px){:root{--nb-h:52px;--nb-w:58px;--nb-ico:22px;--nb-lbl:.76rem;--nb-orb:1.1;--nb-row:80px}}
+@media (min-width:768px){:root{--nb-h:54px;--nb-w:62px;--nb-ico:24px;--nb-lbl:.8rem;--nb-orb:1.2;--nb-row:84px}}
+.navrow{height:var(--nb-row)}
+.navdock{padding:4px 6px}
+.navact{height:var(--nb-h);min-width:var(--nb-w);padding:0 6px;gap:4px;flex:0 1 auto}
+.navico{width:var(--nb-ico);height:var(--nb-ico)}
+.navico svg{width:100%;height:100%}
+.navico>span{transform:scale(var(--nb-orb))}
+.navlbl{font-size:var(--nb-lbl)}
+@media (min-width:481px){.navact{padding:0 8px}}
+@media (max-width:480px){.navdock{padding:4px;gap:1px}.brandhide{display:none!important}}
+@media (max-width:340px){:root{--nb-w:54px;--nb-lbl:.78rem}}
+/* welcome: everything incl. the live preview fits on one screen; spacing flexes with screen height */
+.heroP{margin-top:clamp(.6rem,2vh,1.25rem);font-size:clamp(.95rem,1.9vh + .3rem,1.125rem)}
+.heroBtns{margin-top:clamp(1rem,3.2vh,2rem)}
+.heroDemo{margin-top:clamp(1.1rem,4.5vh,3.5rem)}
+.demotxt{font-size:clamp(1.05rem,min(4.6vw,2.4vh + .4rem),1.5rem);line-height:1.55}
+@media (max-height:720px){.psline{display:none}}
+/* paste page: textarea takes whatever height is left, so the action button is always on screen */
+.scriptarea{height:clamp(170px,calc(100dvh - 360px),480px)}
+@media (min-width:768px){.scriptarea{height:clamp(200px,calc(100dvh - 400px),480px)}}
+.actbar{position:sticky;bottom:0;z-index:20;padding:.75rem 0 max(.5rem,env(safe-area-inset-bottom,0px))}
+@media (max-width:639px){.actbar{margin:0 -1rem;padding-left:1rem;padding-right:1rem;background:linear-gradient(to top,rgba(4,5,14,.8) 40%,transparent)}}
+/* reset cues: its own button on desktop, inside the Tones menu on phones/tablets (no layout jump) */
+.resetdesk{display:none!important}
+@media (min-width:768px){.resetdesk{display:inline-flex!important}.resetmob{display:none}}
+.tonedot{position:absolute;top:5px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 6px var(--acc)}
+@media (min-width:768px){.tonedot{display:none}}
+/* editable cues: tone chips and pause pills look tappable (soft outline + pencil / stepper icon);
+   the first ones pulse a few times until the user edits something once */
+:root{--ico-pen:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 20h9'/><path d='M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'/></svg>");--ico-ud:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='m7 15 5 5 5-5'/><path d='m7 9 5-5 5 5'/></svg>")}
+.phrase button.note:not(.note-add){flex-wrap:nowrap;align-items:center;gap:.4em;padding:.16em .6em .16em .5em;border-radius:999px;background:color-mix(in srgb,var(--acc) 8%,transparent);border:1px dashed color-mix(in srgb,var(--acc) 45%,transparent);opacity:.92}
+.phrase button.note:not(.note-add)::before{content:"";flex:none;width:.85em;height:.85em;background:currentColor;opacity:.8;-webkit-mask:var(--ico-pen) center/contain no-repeat;mask:var(--ico-pen) center/contain no-repeat}
+.phrase button.note:not(.note-add):hover,.phrase button.note:not(.note-add):focus-visible{border-style:solid;border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.phrase button.badge::after{content:"";flex:none;width:.85em;height:.85em;margin-left:.1em;background:currentColor;opacity:.7;-webkit-mask:var(--ico-ud) center/contain no-repeat;mask:var(--ico-ud) center/contain no-repeat}
+@keyframes edhint{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 60%,transparent)}70%,100%{box-shadow:0 0 0 10px transparent}}
+.phrase button.hint{animation:edhint 1.5s ease-out 1.4s 3}
+@media (prefers-reduced-motion:reduce){.phrase button.hint{animation:none}}
+/* practice by part: Skip round / Skip part / Done float at the bottom of the screen wherever you are in the part */
+.practicebar{position:sticky;bottom:calc(.75rem + env(safe-area-inset-bottom,0px));z-index:20;margin-top:.9rem;display:flex;align-items:center;gap:.5rem;padding:.5rem;border-radius:24px;background:color-mix(in srgb,var(--acc) 8%,rgba(8,9,24,.86));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid color-mix(in srgb,var(--acc) 24%,rgba(255,255,255,.1));box-shadow:0 14px 34px -10px rgba(0,0,0,.65)}
+.practicebar .qbtn{min-height:42px;padding:0 .85rem;font-size:.84rem}
+@media (min-width:640px){.practicebar .qbtn{padding:0 1rem;font-size:.88rem}}
+/* studio: compact controls so the script starts high on the screen */
+.studiobar .segbtn{min-height:36px;padding:0 .9rem;font-size:.86rem;white-space:nowrap}
+.studiobar .qbtn{min-height:38px;padding:0 .85rem;font-size:.84rem}
+.studiobar .toolbar .qbtn{flex:none}
+@media (min-width:640px){.studiobar .segbtn{padding:0 1.15rem;font-size:.9rem}.studiobar .qbtn{padding:0 1rem;font-size:.88rem}}
+.tonesel{min-height:36px;padding:0 .85rem;flex:none}
+.stripbtn{min-height:36px;padding:0 .8rem;font-size:.82rem;gap:.35rem}
+@media (max-width:479px){.tonesel{padding:0 .6rem;gap:.3rem}.tonesel-lbl{font-size:.58rem}.stripbtn{padding:0 .65rem}}
+/* always-reachable Start button: pins to the bottom of the screen while the script scrolls */
+.startbar{position:sticky;bottom:0;z-index:20;display:flex;justify-content:center;pointer-events:none;margin:0 -1rem;padding:1.4rem 1rem calc(.75rem + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,color-mix(in srgb,var(--hb1,#07081a) 82%,rgba(4,5,14,.9)) 35%,transparent)}
+.startbar .lux{pointer-events:auto;box-shadow:0 10px 28px -8px color-mix(in srgb,var(--acc) 60%,rgba(0,0,0,.6))}
+</style></head><body><div id="root"></div>
+<script>
+const {useState,useEffect,useRef,useMemo}=React;const h=htm.bind(React.createElement);
+const TH={
+'Lavender Wave':{bg:['#07081a','#17123f'],acc:'#b9a8ff',acc2:'#7fb4e8',ink:'#f0ecf8',rim:'rgba(210,200,255,.22)',panel:'rgba(12,12,32,.62)',blobs:[[110,90,230],[60,140,210],[160,80,190]],mote:[225,215,255]},
+'Forest Moss':{bg:['#0a1712','#1b3a2e'],acc:'#7FAE8B',acc2:'#b4d8bd',ink:'#eef6f0',rim:'rgba(190,230,203,.22)',panel:'rgba(12,28,22,.64)',blobs:[[127,174,139],[39,70,59],[96,150,115]],mote:[200,232,210]},
+'Deep Espresso':{bg:['#130b09','#2c1710'],acc:'#e0a984',acc2:'#b8714f',ink:'#f5e8de',rim:'rgba(240,200,165,.20)',panel:'rgba(26,13,10,.64)',blobs:[[180,100,70],[120,60,50],[210,150,110]],mote:[255,226,200]}};
+
+/* Stage-specific sample scripts for each language so every stage feels authentic right away */
+const SAMPLES={
+ Story:{
+  English:"The rain hadn't stopped since midnight. Maya stared at the unopened letter on the table, her fingers trembling slightly. \"You promised you wouldn't leave without saying goodbye,\" she whispered to the empty room.\n\nThen, a floorboard creaked behind her. She turned around—and for the first time in three years, she smiled.",
+  Bangla:"মধ্যরাত থেকে বৃষ্টি থামেনি। মায়া টেবিলের ওপর পড়ে থাকা না-খোলা চিঠিটার দিকে তাকিয়ে রইল, আঙুলগুলো হালকা কাঁপছে। \"তুমি কথা দিয়েছিলে বিদায় না নিয়ে যাবে না,\" শূন্য ঘরটাকে উদ্দেশ্য করে সে ফিসফিস করে বলল।\n\nহঠাৎ পেছনে কাঠের মেঝেতে মৃদু শব্দ হলো। সে ঘুরে তাকাল—আর তিন বছর পর প্রথমবারের মতো তার ঠোঁটে হাসি ফুটল।",
+  Banglish:"Majhrat thek brishti thameni. Maya table er upor pore thaka chithitar dik takiye roilo, angul gulo halka kapche. \"Tumi kotha diyechila... biday na niye jaba na,\" faka ghortake uddeshho kore she fishfish kore bollo.\n\nHothat pechone kather mejhete ekta shobdo holo. Meye ta ghure takalo, ar tin bochor por prothombar er moto tar thote hashi futlo."
+ },
+ Presentation:{
+  English:"Good evening, everyone. Look at the numbers on this screen: seventy percent of projects fail before launch. Not because the idea is bad, but because the message gets lost.\n\nToday, I want to show you three simple shifts that change everything. First, start with clarity. Second, cut the noise. And finally, give your audience room to think.",
+  Bangla:"সবাইকে শুভ সন্ধ্যা। স্ক্রিনের এই সংখ্যাটির দিকে তাকান: সত্তর শতাংশ প্রজেক্ট শুরু হওয়ার আগেই ব্যর্থ হয়। ধারণা খারাপ বলে নয়, বরং মূল বার্তাটি হারিয়ে যায় বলে।\n\nআজ আমি তিনটি সহজ পরিবর্তনের কথা বলব যা সবকিছু বদলে দেবে। প্রথমত, স্পষ্টতা দিয়ে শুরু করুন। দ্বিতীয়ত, অপ্রয়োজনীয় কথা বাদ দিন। আর সবশেষে, শ্রোতাদের ভাবার সুযোগ দিন।",
+  Banglish:"Shobai k Good Evening. Screen er ei number er dike takan: seventy percent project shuru hoar agei failed hoy. Idea weak bole na, main message tai haray jay bole.\n\nAj ami 3 ti shohoj tricks er kotha bolbo ja shob kichu bodle dibe. First of all, clear articulation maintain korun. Secondly, unnecessary kotha bad din. Ar finally, listener k vabar shujog din."
+ },
+ Speech:{
+  English:"Tonight I want to talk about something small, yet powerful: the pause. When we rush, our words blur together. When we pause, our ideas land.\n\nSo take a breath. Speak slowly. Let silence do some of the talking, and trust that your audience is listening.",
+  Bangla:"আজ আমি একটি ছোট কিন্তু শক্তিশালী বিষয় নিয়ে কথা বলব, আর তা হলো বিরতি। আমরা যখন তাড়াহুড়ো করি, শব্দগুলো মিলে যায়। যখন থামি, ভাবনাগুলো পৌঁছে যায়।\n\nতাই একটি গভীর শ্বাস নিন। ধীরে বলুন। নীরবতাকে কিছু কথা বলতে দিন, আর বিশ্বাস রাখুন যে শ্রোতারা শুনছে।",
+  Banglish:"Aj ami ekta choto kintu powerful bishoy niy kotha bolbo, ar seta holo pause. Amra jokhon tarahuro kori, words gula mile jay. Jokhon thami, ideas gula pouche jay listener er kache.\n\nTai ekta deep breath nin. Slowly bolun. Let the silence speak for itself, ar bisshash rakhun j listener shunche."
+ },
+ Debate:{
+  English:"My opponent argues that speed is everything in modern innovation. On the surface, that sounds convincing. But let's look at the real cost of rushing without reflection.\n\nWhen we sacrifice accuracy for speed, we don't move forward—we just make mistakes faster. True progress requires both vision and restraint.",
+  Bangla:"আমার প্রতিপক্ষ যুক্তি দিচ্ছেন যে আধুনিক উদ্ভাবনে গতিই সবকিছু। ওপর থেকে শুনতে এটি বেশ আকর্ষণীয় মনে হয়। কিন্তু ভাবনাচিন্তা ছাড়া তাড়াহুড়ো করার আসল মূল্য কী, তা ভেবে দেখুন।\n\nগতির জন্য যখন আমরা নির্ভুলতা বিসর্জন দিই, তখন আমরা এগোই না—শুধু দ্রুত ভুল করি। প্রকৃত অগ্রগতির জন্য দৃষ্টিভঙ্গি এবং সংযম দুটোই প্রয়োজন।",
+  Banglish:"Amar opponent jukti dicchen j adhunik udbhabone goti ii shobkichu. Apparently, eti besh akorshoniyo mone hoy. However, kono plan chara tarahuro korar ashol mullo ki, ta vebe dekhun.\n\nSpeed er jonno jokhon amra accuracy sacrifice kori, tokhon amra agai na, just fast bhul kori. Truly aganor jonno point of view and patience dutoi important."
+ }
+};
+
+const TIPS={English:['One breath in','“One‑Mississippi, two‑Mississippi”','Silently count “one, two, three”'],Bangla:['একটি শ্বাস নিন','মনে মনে “এক… দুই”','নীরবে “এক… দুই… তিন”'],Banglish:['Ektu shash nin','Mone mone “ek… dui”','Nirobe “ek… dui… tin”']};
+const QUOTES=['Calm is a superpower. You are doing beautifully.','Every pause is a small gift to your listener.','Slow words travel further than fast ones.','You’ve got this. Breathe, then begin again.','Silence is not empty. It is where your words settle in.','Confidence is built one practiced line at a time.','Your voice deserves to be heard, clearly and calmly.','A steady breath makes a steady voice.','The audience is on your side. Let them enjoy every word.','Progress, not perfection. Look how far you have come.','Take your time. Great speakers never rush.','Each round makes the next one easier.','You sound more prepared with every pass.','Breathe in calm, speak out clarity.','Your words matter, so give them room to land.','Practice turns nerves into energy.'];
+const HOW=[['01','Choose your stage','Story, presentation, speech or debate — each stage tunes the tone and pause engine differently.'],['02','Pick a language','English, Bangla or Banglish, with stage-aware tone cues and tips in the same language.'],['03','Paste & fine-tune','See automatic pauses and mood shifts, or tap any cue to customize it before practicing.']];
+
+/* ---------- Stage-Aware Context & Emotion Engine ---------- */
+const EMO=['hurt','sad','anger','fear','joy','warm','shock','resolve','longing','resent','pivot','emphasis','dialogue'];
+
+const LEX={
+hurt:/\b(?:how could (?:you|u)|why would (?:you|u)|do(?:es)? this to me|you promised|betray\w*|trusted (?:you|u)|lied to me|left me|abandon\w*|(?:kibhabe|kivabe|kemon kore) parl\w+|keno (?:korli|korle|korlen|korlo)|bishwasghatok\w*|amake chhere|amay chhere|hurt\w*|heartbr\w+|broken|pain\w*|betha|bethito)\b|কীভাবে পারলে|কিভাবে পারলে|কেমন করে পারলে|কেন করলে|বিশ্বাসঘাত|আমাকে ছেড়ে|আমায় ছেড়ে|ব্যথা|ভেঙে/gi,
+sad:/\b(?:sad(?:ness)?|alone|lonely|lost|empty|grief|griev\w*|mourn\w*|gone|died|death|hopeless|exhausted|tired of|cry(?:ing)?|tears?|dukkho|dukho|koshto|kosto|kasto|eka|ekla|mon kharap|hariye\w*|shunno|klanto|mara gelo|mrittu|kanna|kando|kandchi)\b|দুঃখ|দুখ|কষ্ট|কান্না|কাঁদ|একা|একাকী|হারিয়ে|শূন্য|ক্লান্ত|মন খারাপ|মৃত্যু|চলে গেল|হতাশ|বিষণ্ণ/gi,
+anger:/\b(?:angry|anger|furious|rage|hate[sd]?|sick of|enough|shut up|stop it|liars?|lies|disgust\w*|how dare|unacceptable|ridiculous|sick and tired|never again|get out|raag|rag|raagi|ghrina|ghenna|birokto|birokti|osohyo|chup kor|thamo|beiman|mithuk|mithyabadi)\b|রাগ|ঘৃণা|বিরক্ত|অসহ্য|চুপ কর|থামো|মিথ্যুক|মিথ্যা|বেইমান|ভণ্ড|যথেষ্ট হয়েছে/gi,
+fear:/\b(?:afraid|scared|terrif\w*|fear\w*|panic\w*|anxious|anxiety|nervous|worried|worry|what if|shaking|trembl\w*|can't breathe|nightmare|danger\w*|dread\w*|bhoy|bhoi|bhita|bhito|ghabr\w*|chinta|dushchinta|kapchi|kanpchi|ondhokar|whisper\w*|phishphish|fishfish)\b|ভয়|ভীত|আতঙ্ক|দুশ্চিন্তা|চিন্তা|ঘাবড়|কাঁপ|অন্ধকার|ফিসফিস/gi,
+joy:/\b(?:happy|happiness|joy\w*|amazing|wonderful|fantastic|awesome|thrilled|excited|celebrat\w*|finally|we did it|won(?!')|winning|yes|hooray|congratulations?|proud|delight\w*|laugh\w*|smil\w*|khushi|khushir|anondo|anonde|darun|moja|mojar|hashi|hasi|hashchi|jit\w*|obhinondon|ullash)\b|খুশি|আনন্দ|দারুণ|চমৎকার|মজা|হাসি|হাসছ|জিতে|জয়|অভিনন্দন|উল্লাস|গর্ব/gi,
+warm:/\b(?:love[sd]?|loving|dear|darling|sweet\w*|heart|tender\w*|cherish\w*|hug\w*|gentle|gently|thank\w*|grateful|appreciat\w*|bless\w*|bhalobashi|bhalobasha|bhalobashar|bhalobasho|priyo|maya|dhonnobad|dhonyobad|kritogyo|shukriya|ador\w*|shona)\b|ভালোবাস|ভালবাস|প্রিয়|মায়া|ধন্যবাদ|কৃতজ্ঞ|আদর|সোনা|আশীর্বাদ|দোয়া/gi,
+shock:/\b(?:wow|whoa|no way|can't believe|cannot believe|unbelievable|impossible|suddenly|seriously|oh my god|omg|what the|obak|bishwas hocche na|bishwas korte parchi na|hothat|ki bolchis|ki bolcho|ki bolchen)\b|অবাক|বিশ্বাস করতে পারছি না|বিশ্বাস হচ্ছে না|হঠাৎ|কী বলছ|কী বলছেন|অসম্ভব/gi,
+resolve:/\b(?:i promise|give up|rise again|rise up|fight|strong|strength|courage|brave\w*|determin\w*|keep going|no matter|whatever it takes|parbo|parboi|parbei|har mani na|har manbo na|shahosh|shahoshi|shopoth|protigya|egiye|lorai|ladbo|true progress|requires|important|patience)\b|পারব|পারবই|হার মান|সাহস|শপথ|প্রতিজ্ঞা|এগিয়ে|লড়াই|লড়ব|দৃঢ়|প্রকৃত/gi,
+longing:/\b(?:remember\w*|used to|back then|those days|memor(?:y|ies)|nostalg\w*|long(?:ing)? for|wish(?:ed)? (?:you|i)|if only|come back|miss(?:ed|ing)?|smriti\w*|mone pore|mone poray|phire (?:esho|asho|ay)|ager moto|sei din\w*|opekkha\w*|ekdin|ar ekbar)\b|স্মৃতি|মনে পড়|ফিরে আসো|ফিরে এসো|ফিরে আয়|আগের মতো|সেই দিন|অপেক্ষা|একদিন|আরেকবার|আর একবার/gi,
+resent:/\b(?:tumi eto kharap|eto kharap|kharap (?:hoite|hote) paro|lojja kore na|lojja nei|shorom nei|chole jao|chole ja|dur hoye jao|dur hoy|ber hoye jao|(?:amar )?(?:shamne|samne) theke|kotha bolbo na|kotha nei|oviman|obhiman|ar kokhono|aar kokhono|get lost|go away|leave me alone|get out of my|shameless|have you no shame|aren't you ashamed|selfish)\b|লজ্জা করে না|লজ্জা নেই|এত খারাপ|খারাপ হতে|চলে যাও|চলে যা|দূর হও|দূর হ|বের হও|বের হয়ে যাও|সামনে থেকে|অভিমান|কথা বলব না|কথা নেই|আর কখনো|বেহায়া|নির্লজ্জ|স্বার্থপর/gi,
+pivot:/\b(?:but|however|yet|instead|on the other hand|on the contrary|nevertheless|apparently|first(?:ly)?|second(?:ly)?|third(?:ly)?|first of all|finally|now|so|therefore|my opponent|the real|kintu|borong|tobuo|prothomoto|ditiyoto|shobsheshe|tai|amar protipokkho|ashol)\b|কিন্তু|বরং|তবুও|অন্যদিকে|প্রথমত|দ্বিতীয়ত|তৃতীয়ত|সবশেষে|তাই|অতএব|প্রতিপক্ষ|আসল/gi,
+emphasis:/\b(?:percent|million|billion|every single|nothing|everything|never|always|only|most important|look at|imagine|truth|secret|key|shottor|shotangsho|shobkichhu|ekmatro|shobcheye|takan|bhebe dekhun|vebe dekhun|sotto)\b|\d+%|শতাংশ|সবকিছু|একমাত্র|সবচেয়ে|তাকান|ভেবে দেখুন|সত্য/gi
+};
+
+/* Stage Multipliers: tunes how sensitive each mode is to different moods */
+const STAGE_WEIGHTS={
+ Story:{hurt:1.35,sad:1.35,fear:1.35,joy:1.25,warm:1.3,shock:1.35,longing:1.4,resent:1.3,anger:1.2,resolve:1.0,pivot:0.7,emphasis:0.8,dialogue:1.4},
+ Presentation:{hurt:0.4,sad:0.5,fear:0.5,joy:1.1,warm:1.15,shock:1.1,longing:0.3,resent:0.3,anger:0.4,resolve:1.3,pivot:1.45,emphasis:1.5,dialogue:0.6},
+ Speech:{hurt:0.9,sad:1.0,fear:0.8,joy:1.2,warm:1.25,shock:1.15,longing:1.0,resent:0.6,anger:1.0,resolve:1.45,pivot:1.3,emphasis:1.35,dialogue:0.9},
+ Debate:{hurt:0.5,sad:0.4,fear:0.4,joy:0.8,warm:0.7,shock:1.2,longing:0.3,resent:1.1,anger:1.35,resolve:1.45,pivot:1.5,emphasis:1.45,dialogue:0.8}
+};
+
+const PM={calm:1,resent:1.1,hurt:1.4,sad:1.5,anger:.75,fear:.85,joy:.85,warm:1.2,shock:1.3,resolve:1.15,longing:1.4,pivot:1.15,emphasis:1.25,dialogue:1.1};
+
+/* Stage-Specific Cues: same underlying emotion, tailored coaching direction per stage */
+const STAGE_CUE={
+ Presentation:{
+  shock:'hook · lift your pitch to grab attention',
+  anger:'firm · crisp and direct, hold eye contact',
+  hurt:'serious · slow down, let the problem weigh',
+  resolve:'conviction · steady, grounded, authoritative',
+  pivot:'transition · slight shift in pitch to signal a turn',
+  emphasis:'key point · slow down and punch the numbers/words',
+  warm:'engaging · open, welcoming, conversational'
+ },
+ Debate:{
+  hurt:'challenge · sharp, skeptical inflection',
+  resent:'rebuttal · cool, pointed, controlled edge',
+  anger:'assertive · firm, clipped, high conviction',
+  shock:'disbelief · raise eyebrows, pause for effect',
+  pivot:'counter-move · crisp stop, then pivot cleanly',
+  emphasis:'proof point · anchor each word firmly',
+  resolve:'closing punch · strong, unshakeable cadence'
+ },
+ Story:{
+  dialogue:'character voice · shift pitch slightly from narration',
+  pivot:'scene turn · lighten or darken tone for the shift',
+  emphasis:'imagery · paint the word slowly'
+ }
+};
+
+const CUE={
+English:{
+ calm:'calm · even and unhurried',
+ hurt:'hurt · slow, let your voice crack',
+ sad:'heavy · low and slow, almost a sigh',
+ anger:'anger · firm and clipped, press, don’t shout',
+ fear:'anxious · quick and light, let the breath shake',
+ joy:'joy · bright, smile as you speak',
+ warm:'warm · soft and close, a little slower',
+ shock:'shock · sharp lift, then one beat of silence',
+ resolve:'resolve · steady and low, plant each word',
+ longing:'wistful · drift softly, let it trail off',
+ resent:'resentment · low and tight, hurt underneath',
+ pivot:'pivot · clean breath, shift your vocal direction',
+ emphasis:'emphasis · lean in, give each word weight',
+ dialogue:'dialogue · step into the speaker’s voice'
+},
+Bangla:{
+ calm:'শান্ত · সমান ও ধীর',
+ hurt:'কষ্ট · ধীরে, গলা কাঁপতে দিন',
+ sad:'ভার · নিচু সুরে, দীর্ঘশ্বাসের মতো',
+ anger:'রাগ · দৃঢ় ও ছোট ছোট করে, চেঁচাবেন না',
+ fear:'উদ্বেগ · দ্রুত ও হালকা, শ্বাস কাঁপুক',
+ joy:'আনন্দ · উজ্জ্বল সুরে, হাসিমুখে',
+ warm:'উষ্ণ · নরম ও কাছের সুরে, একটু ধীরে',
+ shock:'চমক · হঠাৎ সুর তুলে, তারপর এক মুহূর্ত নীরব',
+ resolve:'দৃঢ়তা · স্থির ও নিচু, প্রতিটি শব্দ বসিয়ে',
+ longing:'আকুল · নরমভাবে ভেসে যান, সুর মিলিয়ে যাক',
+ resent:'অভিমান ও রাগ · নিচু ও চাপা, ভেতরে কষ্ট',
+ pivot:'বাঁক · একটু থেমে সুরের দিক বদলান',
+ emphasis:'গুরুত্ব · প্রতিটি শব্দ স্পষ্ট ও ভারী করে বলুন',
+ dialogue:'সংলাপ · চরিত্রের কণ্ঠে সুর বদলে বলুন'
+},
+Banglish:{
+ calm:'shanto · shoman o aste',
+ hurt:'koshto · aste, gola kapte din',
+ sad:'bhari · nichu shure, long breath er moto',
+ anger:'raag · driro o choto choto kore, chillaben na',
+ fear:'voy · druto o halka, shash kapuk',
+ joy:'anondo · excited shure, hashi mukhe',
+ warm:'norom shure, ektu dhire',
+ shock:'obak · suddenly shur tule, tarpor ek muhurto nirob',
+ resolve:'strong, even and nichu, protita shobdo boshiye',
+ longing:'mon kharap · norom bhabe bheshe jan, shur mile jak',
+ resent:'obhiman o raag · nichu o chapa, vitore koshto',
+ pivot:'turn · ektu theme shurer dik bodlan',
+ emphasis:'important! protita shobdo clear and deep kore bolun',
+ dialogue:'characterwise voice e shur bodle bolun'
+}};
+
+const MOD={
+English:{lead:'start on a held breath',stut:'let the repeat tremble',trail:'let the end fade',q:'let the pitch hang',punch:'land this short line cleanly'},
+Bangla:{lead:'থেমে শ্বাস নিয়ে শুরু করুন',stut:'পুনরাবৃত্তিটা কাঁপতে দিন',trail:'শেষটা মিলিয়ে যেতে দিন',q:'সুরটা ঝুলে থাকতে দিন',punch:'ছোট বাক্যটি স্পষ্টভাবে বসান'},
+Banglish:{lead:'theme shash niye shuru korun',stut:'repeat-ta kapte din',trail:'shesh ta miliye jete din',q:'shur jhule thakte din',punch:'choto line ta clearly boshan'}};
+
+const bk=s=>s<=1?1:s<=2?2:3;
+const endType=e=>!e?'none':/\.{2,}|…/.test(e)?'ell':/\?/.test(e)&&/!/.test(e)?'qx':/\?/.test(e)?'q':/!/.test(e)?'x':/[;:]/.test(e)?'semi':/—|--/.test(e)?'dash':/,/.test(e)?'comma':'stop';
+const BASE={ell:2.5,qx:2,q:2,x:2,semi:1.5,comma:1,dash:1.2,stop:2,none:1};
+
+function split(txt){
+ const segs=[];let lead='';
+ (txt.match(/[^,.!?।…;:—]+|[,.!?।…;:—]+/g)||[]).forEach(r=>{
+  if(/[\p{L}\p{N}]/u.test(r)){segs.push({x:r.trim().replace(/\s+/g,' '),lead,end:''});lead=''}
+  else{const c=segs[segs.length-1],p=r.trim();if(c)c.end+=p;else lead+=p}
+ });
+ return segs;
+}
+
+function getCueLabel(L,mode,emo){
+ if(L==='English'&&STAGE_CUE[mode]&&STAGE_CUE[mode][emo])return STAGE_CUE[mode][emo];
+ return CUE[L][emo]||CUE[L].calm;
+}
+
+// Stage-aware phrase analyzer
+function read(g,prev,nx,carry,mode,inQuote){
+ const x=g.x.replace(/[’‘]/g,"'"),end=g.end,sc={};
+ const weights=STAGE_WEIGHTS[mode]||STAGE_WEIGHTS.Speech;
+
+ EMO.forEach(e=>{
+  if(e==='dialogue'){sc[e]=inQuote?1.8:0;return;}
+  const m=LEX[e]?x.match(LEX[e]):null;
+  sc[e]=(m?Math.min(m.length,2)*2:0)*(weights[e]||1);
+ });
+
+ const add=o=>{for(const k in o)sc[k]=(sc[k]||0)+o[k]*(weights[k]||1)};
+ const ell=/\.{2,}|…/.test(end),lead=/\.{2,}|…/.test(g.lead),q=/\?/.test(end),ex=/!/.test(end),multi=(end.match(/[!?]/g)||[]).length>1;
+ const ws=x.toLowerCase().split(' ');
+ const prevWs=prev?prev.x.split(' ').length:0;
+
+ // Short punchy line after a longer sentence (classic dramatic or rhetorical beat)
+ const punch=prevWs>=8&&ws.length<=4&&['stop','x','dash'].includes(endType(end));
+ if(punch)add({emphasis:1.8,resolve:1.2,shock:0.8});
+
+ // Colon setup (e.g. "something small, yet powerful: the pause.")
+ if(prev&&/:/.test(prev.end))add({emphasis:2.2,resolve:1.0});
+
+ // Dialogue cues
+ if(inQuote)add({dialogue:1.4});
+
+ const stut=ws.some((w,i)=>i&&w===ws[i-1])||!!(nx&&ws.length<=3&&nx.x.toLowerCase().split(' ')[0]===ws[ws.length-1]&&(ell||/[,—]/.test(end)));
+ if(stut)add({hurt:2,fear:1.5});
+ if(lead)add({hurt:1,sad:1,fear:.5});
+ if(ell)add({sad:.9,longing:.9,hurt:.6});
+ if(q&&ex)add({shock:2,anger:1.5});
+ else if(ex&&multi)add({joy:1,anger:1,resolve:.8});
+ else if(ex)add({joy:.6,anger:.6,resolve:.7,shock:.5});
+ if(/\b[A-Z]{3,}\b/.test(x))add({anger:1,emphasis:1.2,joy:.5});
+ if(/([a-z])\1{2,}/i.test(x))add({hurt:1,fear:.8,joy:.6});
+
+ // Stage-sensitive question interpretation
+ if(q){
+  if(mode==='Debate'||mode==='Presentation'){
+   add({pivot:1.4,emphasis:1.2,resolve:0.8});
+  }else if(/\b(?:why|how|keno|kivabe|kibhabe)\b|কেন|কীভাবে|কিভাবে/i.test(x)){
+   add({hurt:1.1,anger:.6,resent:.6});
+  }
+  if(/তুমি|তোমার|তুই|তোর|\b(?:you|u|tumi|tomar|tui|tor)\b/i.test(x)){
+   add({resent:mode==='Story'?1.0:0.4});
+  }
+ }
+
+ if(carry)EMO.forEach(e=>{sc[e]+=.45*carry[e]});
+
+ let emo='calm',b=1.15;
+ EMO.forEach(e=>{if(sc[e]>b){b=sc[e];emo=e}});
+
+ if(emo==='calm'&&ex){
+  emo=mode==='Presentation'||mode==='Debate'?'emphasis':'joy';
+ }
+ const lv=emo==='calm'?0:b>=4.8?3:b>=2.8?2:1;
+ const mod=lead?'lead':stut?'stut':ell?'trail':punch?'punch':q?'q':'';
+ return{sc,emo,lv,et:endType(end),stut,mod};
+}
+
+// Splits the script into phrase segments + default part starts (one part per paragraph; or every 4 phrases if only one paragraph)
+function segsOf(txt){
+ const ps=txt.trim().split(/\n\s*\n/).filter(Boolean).map(split),flat=ps.flat(),st=[];
+ if(ps.filter(p=>p.length).length<2){for(let i=0;i<flat.length;i+=4)st.push(i)}
+ else{let k=0;ps.forEach(p=>{if(p.length)st.push(k);k+=p.length})}
+ return{flat,st};
+}
+
+// starts = optional custom list of phrase indexes where a new part begins
+function parse(txt,L,mode='Speech',starts){
+ const{flat,st:def}=segsOf(txt);
+ const S=[...new Set([0,...(starts||def)])].filter(i=>i>=0&&i<flat.length).sort((a,b)=>a-b);
+ const parts=flat.length?S.map((s,i)=>flat.slice(s,S[i+1]??flat.length)):[];
+ let carry=null,inQuote=false;
+ return parts.map((p,pi)=>{
+  if(carry){const c={};EMO.forEach(e=>c[e]=carry[e]*.45);carry=c}
+  let pe=null,pl=0;
+  return p.map((g,i)=>{
+   const raw=g.lead+g.x+g.end;
+   const qMarks=(raw.match(/["“”]/g)||[]).length;
+   const activeQuote=inQuote||qMarks>0;
+   if(qMarks%2===1)inQuote=!inQuote;
+
+   const last=i===p.length-1,r=read(g,p[i-1],p[i+1],carry,mode,activeQuote);
+   carry=r.sc;
+   let base=r.stut?1:BASE[r.et];
+   if(mode==='Story'&&activeQuote&&last)base=Math.max(base,2.5);
+   let s=(last?Math.max(base,3):base)*(PM[r.emo]||1);
+   if(r.lv>=3&&(PM[r.emo]||1)>=1.2)s+=.5;
+   s=Math.min(4,Math.max(.5,Math.round(s*2)/2));
+   const show=i===0||r.emo!==pe||r.mod||r.lv-pl>=2;
+   const n=show?getCueLabel(L,mode,r.emo)+(r.mod?' · '+MOD[L][r.mod]:''):'';
+   pe=r.emo;pl=r.lv;
+   return{id:'g'+(S[pi]+i),k:S[pi]+i,t:raw,s,n,e:r.emo};
+  });
+ });
+}
+
+const words=t=>t.trim()?t.trim().split(/\s+/).length:0;
+const estimate=(t,L,mode)=>words(t)/2.3+parse(t,L,mode).flat().reduce((a,g)=>a+g.s,0);
+
+const ic=d=>h`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">${d}</svg>`;
+const I={back:ic(h`<path d="M15 18l-6-6 6-6"/>`),home:ic(h`<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>`),up:ic(h`<path d="M6 15l6-6 6 6"/>`),down:ic(h`<path d="M6 9l6 6 6-6"/>`),close:ic(h`<path d="M6 6l12 12M18 6L6 18"/>`),none:ic(h`<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>`),reset:ic(h`<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>`),
+ pen:ic(h`<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>`),check:ic(h`<path d="M5 12l5 5 9-10"/>`),sparkle:ic(h`<path d="M12 3l1.9 5.5L19.5 10l-5.6 1.5L12 17l-1.9-5.5L4.5 10l5.6-1.5z"/>`),
+ notes:ic(h`<path d="M6 3h9l4 4v14H6z"/><path d="M9.5 12h6M9.5 16h4"/>`),bulb:ic(h`<path d="M9 18h6M10 21.5h4"/><path d="M12 2.5a6.5 6.5 0 0 0-3.8 11.8V16h7.6v-1.7A6.5 6.5 0 0 0 12 2.5z"/>`),
+ help:ic(h`<circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 1c0 1.8-2.5 2.4-2.5 4"/><circle cx="12" cy="17.2" r=".7" fill="currentColor" stroke="none"/>`),
+ palette:ic(h`<circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.1" fill="currentColor"/><circle cx="12" cy="7.5" r="1.1" fill="currentColor"/><circle cx="16" cy="10" r="1.1" fill="currentColor"/>`)};
+
+/* Interactive Annotation Renderer: lets users tap any pause or mood cue to adjust on the fly */
+/* Word marking: split a phrase into words so specific word occurrences can be highlighted and carry a note */
+const splitWord=tok=>{const m=tok.match(/^([^\p{L}\p{N}\p{M}]*)([\s\S]*?)([^\p{L}\p{N}\p{M}]*)$/u);return m?[m[1],m[2],m[3]]:['',tok,'']};
+function MarkText({gid,t,marks,markMode,selKey,onWord}){
+ if(!markMode&&!(marks&&Object.keys(marks).length))return t;
+ return t.split(/(\s+)/).map((tok,j)=>{if(!tok||/^\s+$/.test(tok))return tok;
+  const [pre,core,post]=splitWord(tok);if(!core)return tok;
+  const k=gid+':'+j,m=marks&&marks[k],isSel=selKey===k;
+  if(!m&&!markMode)return tok;
+  const act=e=>onWord&&onWord(k,core,e.currentTarget);
+  return h`<span key=${j}>${pre}<span role="button" tabIndex="0" onClick=${act} onKeyDown=${e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act(e)}}} title=${markMode?(m?'Tap to highlight or edit note':'Tap to highlight or add note'):(m&&m.n?m.n:'Tap to view or edit note')} className=${'wd'+(m?' wd-on':'')+(m&&m.n?' wd-note':'')+(markMode?' wd-mm':'')+(isSel?' wd-sel':'')}>${core}${m&&m.n&&!isSel?h`<span className="wd-tip" role="tooltip">${m.n}</span>`:''}</span>${post}</span>`})}
+
+/* One phrase per line: borderless stage-whisper tone cue above, pause marker at the end, and the gap below grows with the pause */
+const splitCue=n=>{const i=n.indexOf(' · ');return i>0?[n.slice(0,i),n.slice(i+3)]:['',n]};
+const CueLabel=({n,mine})=>{const [head,rest]=splitCue(n);if(!head)return h`<span className=${mine?'tone-key':''}>${n}</span>`;return h`<span><span className="tone-key">${head}</span><span className="tone-sep" aria-hidden="true"> · </span><span className="tone-detail">${rest}</span></span>`};
+const Ann=({part,cls,toneView='full',onCycleMood,onCyclePause,marks,markMode,selKey,onWord,hint})=>h`<div className=${'phrases serif tone-'+toneView+' '+(cls||'text-lg md:text-[1.4rem]')}>${part.map((g,i)=>{
+ const pb=h`<span className="pbars" aria-hidden="true"><i/><i/></span>${g.s}s`;
+ return h`<div key=${g.id||i} className="phrase phr-in" style=${{'--i':Math.min(i,14),'--gap':(.55+Math.min(g.s,4)*.3)+'rem'}}>
+ ${g.n&&h`<div className="cue">${onCycleMood?h`<button type="button" onClick=${()=>onCycleMood(g.id,g.e)} title=${g.n+' — tap to change tone'} className=${'note'+(g.e==='custom'?' mine':'')+(hint&&i===0?' hint':'')}><${CueLabel} n=${g.n} mine=${g.e==='custom'}/></button>`:h`<span className="note"><${CueLabel} n=${g.n} mine=${g.e==='custom'}/></span>`}</div>`}
+ <div className="ptxt"><${MarkText} gid=${g.id} t=${g.t} marks=${marks} markMode=${markMode} selKey=${selKey} onWord=${onWord}/>${onCyclePause?h`<button type="button" onClick=${()=>onCyclePause(g.id,g.s)} title="Tap to adjust pause duration" aria-label=${'Pause '+g.s+' seconds. Tap to change'} className=${'badge b'+bk(g.s)+(hint&&i===0?' hint':'')}>${pb}</button>`:h`<span className=${'badge b'+bk(g.s)}>${pb}</span>`}${!g.n&&onCycleMood&&h`<button type="button" onClick=${()=>onCycleMood(g.id,g.e)} title="Add a tone cue" aria-label="Add a tone cue" className="note note-add"><span aria-hidden="true" className="plus">+</span>Tone</button>`}</div>
+ </div>`})}</div>`;
+
+/* Masked word-by-word reveal for headings */
+const Reveal=({text,delay=0})=>text.split(' ').map((w,i)=>h`<span key=${i}><span className="rv"><span style=${{animationDelay:(delay+i*.07).toFixed(2)+'s'}}>${w}</span></span>${' '}</span>`);
+
+const TONE_MODES=[
+ {v:'full',label:'Full',desc:'Coaching directions & mood tags'},
+ {v:'min',label:'Minimal',desc:'Mood keywords only (hover for tips)'},
+ {v:'clean',label:'Clean',desc:'Hide all tones · pauses only'}
+];
+
+function ToneViewSelector({value,setValue,onReset,resetCount=0}){
+ const [o,setO]=useState(false);
+ const box=useRef(null);
+ const cur=TONE_MODES.find(m=>m.v===value)||TONE_MODES[0];
+
+ useEffect(()=>{if(!o)return;
+  const off=e=>{if(box.current&&!box.current.contains(e.target))setO(false)};
+  const esc=e=>{if(e.key==='Escape')setO(false)};
+  document.addEventListener('pointerdown',off);document.addEventListener('keydown',esc);
+  return()=>{document.removeEventListener('pointerdown',off);document.removeEventListener('keydown',esc)}},[o]);
+
+ return h`<div ref=${box} className="relative flex items-center">
+  <button type="button" onClick=${()=>setO(v=>!v)} aria-haspopup="listbox" aria-expanded=${o} aria-label=${`Tones: ${cur.label}. Click to change tone display`} className="tonesel">
+   <span className="tonesel-lbl">Tones</span>
+   <span className="tonesel-val">${cur.label}</span>
+   <span className=${'tonesel-caret '+(o?'up':'')} aria-hidden="true">▾</span>
+   ${resetCount>0&&h`<span className="tonedot" aria-hidden="true"/>`}
+  </button>
+  ${o&&h`<div role="listbox" className="tonemenu glass fade">
+   ${TONE_MODES.map(m=>h`<button key=${m.v} type="button" role="option" aria-selected=${m.v===value} onClick=${()=>{setValue(m.v);setO(false)}} className=${'toneopt '+(m.v===value?'on':'')}>
+    <span className="min-w-0"><span className="toneopt-title">${m.label}</span><span className="toneopt-desc">${m.desc}</span></span>
+    ${m.v===value?h`<span style=${{color:'var(--acc)'}} aria-hidden="true">●</span>`:''}
+   </button>`)}
+   ${resetCount>0&&h`<div className="resetmob"><div className="my-1 border-t border-white/10"/><button type="button" onClick=${()=>{onReset&&onReset();setO(false)}} className="toneopt"><span className="min-w-0"><span className="toneopt-title">Reset cues · ${resetCount}</span><span className="toneopt-desc">Put edited tones and pauses back to automatic</span></span><span aria-hidden="true">↺</span></button></div>`}
+  </div>`}
+ </div>`;
+}
+
+/* From Uiverse.io by vinodjangid07 - https://uiverse.io/vinodjangid07/bitter-eagle-34
+   MIT License, Copyright (c) Smit-Prajapati, Smit-Prajapati (Smit Prajapati), vinodjangid07 (Vinod Jangid) */
+function InfoCard({partsCount,pausesCount,wordsCount}){
+ const [open,setOpen]=useState(false);
+ const cardRef=useRef(null);
+ useEffect(()=>{if(!open)return;const off=e=>{if(cardRef.current&&!cardRef.current.contains(e.target))setOpen(false)};document.addEventListener('pointerdown',off);return()=>document.removeEventListener('pointerdown',off)},[open]);
+ return h`<div ref=${cardRef} role="button" tabIndex="0" aria-expanded=${open} aria-label=${`Script info: ${partsCount} parts, ${pausesCount} pauses, ${wordsCount} words`} onClick=${()=>setOpen(v=>!v)} onKeyDown=${e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setOpen(v=>!v)}}} className=${'infocard statpop'+(open?' open':'')} style=${{animationDelay:'.25s'}}>
+  <div className="infocard-bg"/>
+  <div className="infocard-logo">Info</div>
+  <div className="infocard-box infocard-b1"><span className="infocard-stat"><b>${wordsCount}</b><span>words</span></span></div>
+  <div className="infocard-box infocard-b2"><span className="infocard-stat"><b>${pausesCount}</b><span>pauses</span></span></div>
+  <div className="infocard-box infocard-b3"><span className="infocard-stat"><b>${partsCount}</b><span>parts</span></span></div>
+  <div className="infocard-box infocard-b4"/>
+ </div>`;
+}
+
+/* Numbers that count up when they appear */
+function CountUp({v}){const [n,setN]=useState(0);
+ useEffect(()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches){setN(v);return}let id,t0;const f=t=>{t0=t0||t;const p=Math.min(1,(t-t0)/1000);setN(Math.round(v*(1-Math.pow(1-p,3))));if(p<1)id=requestAnimationFrame(f)};id=requestAnimationFrame(f);return()=>cancelAnimationFrame(id)},[v]);
+ return n}
+
+/* Welcome page live preview: lights up each phrase, then fills its pause */
+function LiveDemo(){
+ const part=useMemo(()=>parse('Take a breath. When we rush, our words blur together. When we pause, our ideas land.','English','Speech')[0],[]);
+ const [i,setI]=useState(0),[ph,setPh]=useState('read');
+ useEffect(()=>{const g=part[i];if(!g)return;const t=ph==='read'?setTimeout(()=>setPh('pause'),500+words(g.t)*280):setTimeout(()=>{setPh('read');setI((i+1)%part.length)},g.s*600+(i===part.length-1?900:0));return()=>clearTimeout(t)},[i,ph,part]);
+ return h`<div className="glass demo rounded-3xl p-4 md:p-5 text-left">
+  <div className="flex items-center justify-between mb-3"><span className="eyebrow">Live preview</span><span className=${'dstate '+(ph==='pause'?'hold':'')}><b/>${ph==='pause'?'Pause · breathe':'Speaking…'}</span></div>
+  <p className="serif demotxt">${part.map((g,j)=>h`<span key=${j}><span className=${'dw '+(j<i?'past':j===i?'now':'')}>${g.t}</span><span className=${'dpause '+(j===i&&ph==='pause'?'on':'')} style=${{'--dur':g.s*.6+'s'}}><i/>${g.s}s</span>${' '}</span>`)}</p>
+ </div>`}
+
+/* Hero video: plays once per page load (not again when you tap Home), then settles into a calm backdrop.
+   Leaving the welcome page zooms it away, like the dive from space in the clip. Files: hero.mp4, hero.webm, hero-poster.jpg */
+let heroDone=false;
+function HeroVideo({on,T}){
+ const v=useRef(),[st,setSt]=useState(heroDone?'settled':'play');
+ const toEnd=()=>{const el=v.current;if(el&&isFinite(el.duration)){try{el.currentTime=Math.max(0,el.duration-.05)}catch(e){}}};
+ const calm=()=>{heroDone=true;setSt('settled')};
+ useEffect(()=>{const el=v.current;if(!el)return;el.muted=true;
+  if(heroDone||matchMedia('(prefers-reduced-motion:reduce)').matches){heroDone=true;setSt('settled');if(el.readyState>=1)toEnd();else el.addEventListener('loadedmetadata',toEnd,{once:true});return}
+  const p=el.play();if(p&&p.catch)p.catch(()=>{calm();toEnd()})},[]);
+ useEffect(()=>{if(!on&&st==='play'){calm();toEnd()}},[on]);
+ return h`<div aria-hidden="true" className=${'hero'+(on?' on':'')+(st==='settled'?' settled':'')} style=${{'--hb0':T.bg[0],'--hb1':T.bg[1]}}>
+  <video ref=${v} muted playsInline preload="auto" poster="hero-poster.jpg" onEnded=${calm} onError=${calm}><source src="hero.mp4" type="video/mp4"/><source src="hero.webm" type="video/webm"/></video>
+  <div className="hero-tint"/><div className="hero-dim"/><div className="hero-scrim"/>
+ </div>`}
+
+/* ---------- Animated theme scenes (one per theme, cross-fade with the theme switch) ----------
+   Images sit next to this file: lavendar_bg.jpg, deep_espresso_bg.jpg, forest_bg.png */
+const SCENES={
+ 'Lavender Wave':{img:'lavendar_bg.jpg',kind:'drops',dim:.5},
+ 'Deep Espresso':{img:'deep_espresso_bg.jpg',kind:'crows',dim:.6},
+ 'Forest Moss':{img:'forest_bg.png',kind:'wind',dim:.68}};
+const hexA=(hx,a)=>{const n=parseInt(hx.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`};
+const sstep=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
+
+/* Lavender: drops fall, ripple where they land */
+function dropsFx(){
+ const D=[],R=[];let W=0,H=0;
+ const mk=(init)=>{const z=Math.random();return{x:Math.random()*W,y:init?Math.random()*H:-30-Math.random()*H*.35,z,v:.16+z*.34,len:12+z*30,r:.9+z*1.7,ph:Math.random()*9,land:H*(.8+Math.random()*.15)}};
+ return{
+  resize(w,h){W=w;H=h;const n=Math.round(Math.min(46,Math.max(18,w*h/22000)));while(D.length<n)D.push(mk(true));D.length=n;D.forEach(d=>{d.land=H*(.8+Math.random()*.15)})},
+  draw(x,t,dt){
+   D.forEach(d=>{d.y+=d.v*dt;d.x+=Math.sin(t*.0008+d.ph)*.012*dt;
+    if(d.y>=d.land){R.push({x:d.x,y:d.land,r:1,m:10+d.z*28,a:.22+d.z*.3});Object.assign(d,mk(false))}
+    const a=.22+d.z*.55,g=x.createLinearGradient(0,d.y-d.len,0,d.y);g.addColorStop(0,'rgba(225,215,255,0)');g.addColorStop(1,`rgba(235,228,255,${a*.8})`);
+    x.strokeStyle=g;x.lineWidth=d.r*.8;x.lineCap='round';x.beginPath();x.moveTo(d.x,d.y-d.len);x.lineTo(d.x,d.y);x.stroke();
+    const rg=x.createRadialGradient(d.x-d.r*.35,d.y-d.r*.35,0,d.x,d.y,d.r*1.5);rg.addColorStop(0,`rgba(255,255,255,${Math.min(1,a+.3)})`);rg.addColorStop(.55,`rgba(210,200,255,${a*.7})`);rg.addColorStop(1,'rgba(190,180,255,0)');
+    x.fillStyle=rg;x.beginPath();x.arc(d.x,d.y,d.r*1.5,0,7);x.fill()});
+   for(let i=R.length-1;i>=0;i--){const r=R[i];r.r+=.035*dt;const k=r.r/r.m;if(k>=1){R.splice(i,1);continue}
+    x.strokeStyle=`rgba(232,224,255,${r.a*(1-k)})`;x.lineWidth=1;x.beginPath();x.ellipse(r.x,r.y,r.r,r.r*.3,0,0,7);x.stroke()}}}}
+
+/* Espresso: small flocks of black crows cross the sky, flapping and gliding */
+function crowsFx(){
+ const C=[];let W=0,H=0,next=0;
+ const flock=(t,mid)=>{const dir=Math.random()<.7?1:-1,n=3+Math.floor(Math.random()*4),lane=H*(.1+Math.random()*.38),sc=Math.max(.85,Math.min(1.5,W/800)),lead=1.05+Math.random()*.7;
+  for(let i=0;i<n;i++){const s=(i?lead*(.7+Math.random()*.5):lead)*sc,row=i?Math.ceil(i/2)*(i%2?1:-1):0;
+   C.push({x:mid?W*(.15+Math.random()*.6)-dir*row*42*s:(dir>0?-60:W+60)-dir*Math.abs(row)*44*s,y:lane+row*20*s+(Math.random()-.5)*12,s,dir,v:(.045+lead*.035)*(.92+Math.random()*.16),ph:Math.random()*9,fr:.0075+Math.random()*.002,g:Math.random()*9,bob:Math.random()*9,al:.85})}};
+ const crow=(x,c,f)=>{ // faces +x, f: -1 wing down .. 1 wing up
+  const L=27,wing=(k,dx)=>{const tx=-6-dx-5*(1-Math.abs(f)),ty=-L*f*k+1;x.beginPath();x.moveTo(3,-1);x.quadraticCurveTo(2,ty*.55-2,tx,ty);x.quadraticCurveTo(-13,ty*.3+4,-6,2);x.closePath();x.fill()};
+  x.globalAlpha=c.al*.75;wing(.8,3);x.globalAlpha=c.al;
+  x.beginPath();x.ellipse(0,1,7,2.7,0,0,7);x.fill();x.beginPath();x.arc(6.8,0,2.3,0,7);x.fill();
+  x.beginPath();x.moveTo(8.4,-.9);x.lineTo(12.5,.3);x.lineTo(8.4,1.3);x.fill();
+  x.beginPath();x.moveTo(-5,.2);x.lineTo(-13,-.8);x.lineTo(-13,3.6);x.lineTo(-5,2.4);x.fill();wing(1,0)};
+ return{
+  resize(w,h){W=w;H=h;if(!C.length)flock(0,true)},
+  draw(x,t,dt){
+   if(t>next){flock(t,false);next=t+9000+Math.random()*9000}
+   x.fillStyle='#050302';
+   for(let i=C.length-1;i>=0;i--){const c=C[i];c.x+=c.dir*c.v*dt;c.ph+=c.fr*dt;
+    if(c.dir>0?c.x>W+80:c.x<-80){C.splice(i,1);continue}
+    const amp=sstep(.15,.7,.5+.5*Math.sin(t*.0004+c.g)),f=Math.sin(c.ph)*amp+(1-amp)*.25,y=c.y+Math.sin(t*.0006+c.bob)*5-f*1.5*c.s;
+    x.save();x.translate(c.x,y);x.scale(c.dir*c.s,c.s);crow(x,c,f);x.restore()}
+   x.globalAlpha=1}}}
+
+/* Forest: the clover meadow sways in the wind (image sliced into strips) + drifting seeds and a gust of light */
+function windFx(src){
+ const im=new Image();im.src=src;const P=[];let W=0,H=0;
+ const mk=(init)=>({x:init?Math.random()*W:-10,y:H*(.35+Math.random()*.6),r:1.2+Math.random()*2.2,v:.02+Math.random()*.05,ph:Math.random()*9,a:.3+Math.random()*.4});
+ return{im,
+  resize(w,h){W=w;H=h;const n=Math.round(Math.min(26,Math.max(12,w/55)));while(P.length<n)P.push(mk(true));P.length=n},
+  base(b,t){ if(!im.complete||!im.naturalWidth)return;
+   const iw=im.naturalWidth,ih=im.naturalHeight,s=Math.max(W/iw,H/ih)*1.045,dw=iw*s,dh=ih*s,ox=(W-dw)/2,oy=(H-dh)*.85,amp=Math.min(11,W*.013),top=Math.floor(H*.4);
+   b.drawImage(im,ox,oy,dw,dh);
+   for(let y=top;y<H;y+=5){const yn=y/H,pr=sstep(.42,.86,yn),w1=Math.sin(t*.0011+yn*7)+.5*Math.sin(t*.0023+yn*15+2),gu=.6*Math.sin(t*.0004+yn*2)+.3*Math.sin(t*.00093),dx=amp*pr*(w1*.5+gu);
+    const sy=(y-oy)/s;b.drawImage(im,0,sy,iw,Math.min(ih-sy,6/s),ox+dx,y,dw,6)}},
+  draw(x,t,dt){
+   const gp=((t*.00011)%1.6)-.3;x.globalCompositeOperation='lighter';
+   const g=x.createLinearGradient(W*(gp-.25),0,W*(gp+.25),H*.5);g.addColorStop(0,'rgba(255,255,220,0)');g.addColorStop(.5,'rgba(255,255,225,.07)');g.addColorStop(1,'rgba(255,255,220,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+   x.globalCompositeOperation='source-over';
+   P.forEach((p,i)=>{p.x+=p.v*dt*(1+.6*Math.sin(t*.0004+p.ph));p.y+=Math.sin(t*.0009+p.ph)*.025*dt;if(p.x>W+10)Object.assign(p,mk(false));
+    const rg=x.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*3);rg.addColorStop(0,`rgba(235,255,225,${p.a})`);rg.addColorStop(1,'rgba(200,240,200,0)');x.fillStyle=rg;x.beginPath();x.arc(p.x,p.y,p.r*3,0,7);x.fill()})}}}
+
+function Scene({name,active}){
+ const S=SCENES[name],T=TH[name],cv=useRef(),bc=useRef(),[live,setLive]=useState(active);
+ useEffect(()=>{if(active){setLive(true);return}const id=setTimeout(()=>setLive(false),1500);return()=>clearTimeout(id)},[active]);
+ useEffect(()=>{if(!live)return;
+  const c=cv.current,x=c.getContext('2d'),b=bc.current&&bc.current.getContext('2d'),rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const fx=S.kind==='drops'?dropsFx():S.kind==='crows'?crowsFx():windFx(S.img);let id,last=0,w,hh;
+  const rs=()=>{const d=Math.min(devicePixelRatio||1,2);w=innerWidth;hh=innerHeight;[[c,x],[bc.current,b]].forEach(([e,q])=>{if(!e)return;e.width=w*d;e.height=hh*d;q.setTransform(d,0,0,d,0,0)});fx.resize(w,hh)};
+  rs();addEventListener('resize',rs);
+  const f=t=>{const dt=Math.min(t-last,50);last=t;x.clearRect(0,0,w,hh);if(b){b.clearRect(0,0,w,hh);fx.base(b,t)}fx.draw(x,t,dt);if(!rm)id=requestAnimationFrame(f)};
+  if(fx.im)fx.im.onload=()=>{if(rm)f(0)};
+  id=requestAnimationFrame(f);
+  return()=>{cancelAnimationFrame(id);removeEventListener('resize',rs)}},[live]);
+ const dim=S.dim;
+ return h`<div aria-hidden="true" className="scene" style=${{opacity:active?1:0}}>
+  ${S.kind==='wind'?h`<canvas ref=${bc} className="scene-base"/>`:h`<div className=${'scene-base scene-img'} style=${{backgroundImage:`url(${S.img})`}}/>`}
+  <div className="absolute inset-0" style=${{background:`linear-gradient(180deg,${hexA(T.bg[0],dim+.08)} 0%,${hexA(T.bg[0],dim-.1)} 45%,${hexA(T.bg[1],dim+.12)} 100%)`}}/>
+  <canvas ref=${cv} className="absolute inset-0 w-full h-full"/>
+ </div>`}
+
+function Ambient({th,children}){const cv=useRef(),tgt=useRef(TH[th]);tgt.current=TH[th];
+ useEffect(()=>{const c=cv.current,x=c.getContext('2d'),rm=matchMedia('(prefers-reduced-motion:reduce)').matches;let w,hh,id,cur=tgt.current.blobs.map(b=>[...b]),cm=[...tgt.current.mote];
+  const rs=()=>{const d=Math.min(devicePixelRatio||1,2);w=innerWidth;hh=innerHeight;c.width=w*d;c.height=hh*d;x.setTransform(d,0,0,d,0,0)};rs();addEventListener('resize',rs);
+  const B=Array.from({length:4},(_,i)=>({px:Math.random()*6,py:Math.random()*6,sp:.00006+i*.00002,ax:.25+i*.05,ay:.2}));
+  const M=Array.from({length:42},()=>({x:Math.random(),y:Math.random(),v:.00002+Math.random()*.00005,r:.7+Math.random()*1.6,p:Math.random()*9}));
+  const L=(a,b)=>a+(b-a)*.02;
+  const f=t=>{if(rm)t=0;const T=tgt.current;x.clearRect(0,0,w,hh);
+   B.forEach((b,i)=>{const tc=T.blobs[i%3];cur[i]=cur[i]||[...tc];cur[i]=cur[i].map((v,k)=>L(v,tc[k]));
+    const X=w*(.5+b.ax*Math.sin(t*b.sp+b.px)),Y=hh*(.5+b.ay*Math.cos(t*b.sp*1.3+b.py)),R=Math.max(w,hh)*(.42+.06*Math.sin(t*b.sp*2+i));
+    const g=x.createRadialGradient(X,Y,0,X,Y,R),k=cur[i].map(Math.round).join(',');g.addColorStop(0,`rgba(${k},.2)`);g.addColorStop(1,`rgba(${k},0)`);x.fillStyle=g;x.fillRect(0,0,w,hh)});
+   cm=cm.map((v,k)=>L(v,T.mote[k]));const mc=cm.map(Math.round).join(',');
+   M.forEach(m=>{m.y-=m.v*16;m.x+=Math.sin(t*.0003+m.p)*.0002;if(m.y<-.02)m.y=1.02;x.fillStyle=`rgba(${mc},${.12+.2*Math.abs(Math.sin(t*.0007+m.p))})`;x.beginPath();x.arc(m.x*w,m.y*hh,m.r,0,7);x.fill()});
+   if(!rm)id=requestAnimationFrame(f)};f(0);return()=>{cancelAnimationFrame(id);removeEventListener('resize',rs)}},[]);
+ return h`<div className="fixed inset-0 overflow-hidden">${Object.entries(TH).map(([n,t])=>h`<div key=${n} className="absolute inset-0" style=${{background:`linear-gradient(160deg,${t.bg[0]},${t.bg[1]})`,opacity:n===th?1:0,transition:'opacity 1.2s ease'}}/>`)}
+ ${Object.keys(SCENES).map(n=>h`<${Scene} key=${n} name=${n} active=${n===th}/>`)}
+ ${children}
+ <canvas ref=${cv} className="absolute inset-0 w-full h-full"/><div className="absolute inset-0" style=${{background:'radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,.45))'}}/></div>`}
+
+/* Bespoke minimalist editorial mark: open script corner, script lines, twin pause bars, and accent cue dot */
+const Logo=()=>h`<span className="w-9 h-9 rounded-xl grid place-items-center flex-none" style=${{background:'linear-gradient(135deg,var(--acc),var(--acc2))',boxShadow:'0 2px 10px rgba(0,0,0,.3)'}}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0b0b18" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"><path d="M5 17.5V7a2.5 2.5 0 0 1 2.5-2.5H17"/><path d="M7.5 11.5h4.5"/><path d="M7.5 15.5h3"/><path className="lb1" d="M16 12.5v5"/><path className="lb2" d="M19 12.5v5"/><circle cx="19.5" cy="5.5" r="1.4" fill="#0b0b18" stroke="none"/></svg></span>`;
+
+function ThemeMenu({th,setTh}){
+ const [o,setO]=useState(false),[toast,setToast]=useState(false),[hov,setHov]=useState(false),[nudge,setNudge]=useState(false);
+ const names=Object.keys(TH),cur=TH[th];
+ const sy=useRef(null),swiped=useRef(false),tt=useRef(null);
+ useEffect(()=>{try{if(localStorage.getItem('sc-orb-seen'))return;localStorage.setItem('sc-orb-seen','1')}catch(e){}
+  const t1=setTimeout(()=>setNudge(true),700),t2=setTimeout(()=>setNudge(false),4100);
+  return()=>{clearTimeout(t1);clearTimeout(t2)}},[]);
+ const flash=()=>{setNudge(false);setToast(true);clearTimeout(tt.current);tt.current=setTimeout(()=>setToast(false),1300)};
+ const cycle=dir=>{const i=names.indexOf(th);setTh(names[(i+dir+names.length)%names.length]);setO(false);flash()};
+ const onDown=e=>{sy.current=e.clientY;swiped.current=false};
+ const onMove=e=>{if(sy.current==null||swiped.current)return;const dy=e.clientY-sy.current;
+  if(Math.abs(dy)>22){swiped.current=true;sy.current=null;cycle(dy>0?1:-1)}};
+ const onUp=()=>{sy.current=null};
+ const onClick=()=>{if(swiped.current){swiped.current=false;return}setNudge(false);setO(v=>!v)};
+ const pill=!o&&(toast?th:nudge?'Swipe ↓ for theme':hov?'Swipe down or click to switch theme':'');
+ return h`<div onPointerEnter=${e=>{if(e.pointerType==='mouse')setHov(true)}} onPointerLeave=${e=>{if(e.pointerType==='mouse')setHov(false)}} className="relative flex items-center">
+ ${pill&&h`<span key=${pill} className="fade pointer-events-none absolute whitespace-nowrap glass px-3 py-1 rounded-full text-xs font-medium shadow-lg z-10" style=${{right:'calc(100% + 12px)',color:'var(--acc)',borderColor:'color-mix(in srgb,var(--acc) 45%,transparent)',background:'color-mix(in srgb,#0c0d22 90%,transparent)'}}>${pill}</span>`}
+ <button onPointerDown=${onDown} onPointerMove=${onMove} onPointerUp=${onUp} onPointerCancel=${onUp} onClick=${onClick} aria-label=${`Theme: ${th}. Click or swipe down to change theme`} aria-expanded=${o} className="navact" style=${{touchAction:'none'}}>
+  <span className="navico">
+   <span style=${{borderColor:'color-mix(in srgb,var(--acc) 45%,rgba(255,255,255,.2))'}} className="orb-glow rounded-full w-5 h-5 grid place-items-center transition relative">
+    <span className=${'w-4 h-4 rounded-full transition-all duration-500 flex flex-col items-center justify-between py-[1.5px] '+(nudge?'orb-peek':'')} style=${{background:`linear-gradient(135deg,${cur.acc} 48%,${cur.bg[1]} 52%)`,boxShadow:'inset 0 0 0 1px rgba(255,255,255,.55)'}}>
+     <svg width="7" height="4" viewBox="0 0 8 5" fill="none" stroke="rgba(255,255,255,.9)" strokeWidth="1.5" strokeLinecap="round"><path d="M1.5 3.5L4 1.2l2.5 2.3"/></svg>
+     <svg width="7" height="4" viewBox="0 0 8 5" fill="none" stroke="rgba(255,255,255,.9)" strokeWidth="1.5" strokeLinecap="round"><path d="M1.5 1.5L4 3.8l2.5-2.3"/></svg>
+    </span>
+   </span>
+  </span>
+  <span className="navlbl">Theme</span>
+ </button>
+ ${o&&h`<div><div className="fixed inset-0" onClick=${()=>setO(false)}/><div className="glass fade absolute right-0 top-full mt-2 w-56 rounded-2xl p-1.5 shadow-2xl" style=${{background:'color-mix(in srgb,#0c0d22 92%,transparent)'}}>
+  ${Object.entries(TH).map(([n,t])=>h`<button key=${n} onClick=${()=>{setTh(n);setO(false)}} className="w-full min-h-[46px] flex items-center gap-3 px-3 rounded-xl text-left text-sm hover:bg-white/10 active:scale-95 transition" style=${{color:'var(--ink)'}}><span className="w-4 h-4 rounded-full flex-none" style=${{background:`linear-gradient(135deg,${t.acc} 48%,${t.bg[1]} 52%)`,border:'1px solid rgba(255,255,255,.45)'}}/><span className="flex-1">${n}</span>${n===th&&h`<span style=${{color:'var(--acc)'}}>●</span>`}</button>`)}
+ </div></div>`}</div>`}
+
+function Nav({sc,canBack,onBack,onHome,th,setTh,onTips}){
+ return h`<header className="fixed top-0 inset-x-0 z-40" style=${{paddingTop:'env(safe-area-inset-top)',background:'linear-gradient(to bottom,rgba(4,5,14,.75),rgba(4,5,14,0))'}}>
+ <div className="navrow mx-auto max-w-6xl flex items-center gap-2 sm:gap-3 px-3 md:px-6" style=${{color:'var(--ink)'}}>
+  ${canBack&&h`<button onClick=${onBack} aria-label="Go back" className="iconbtn glass fade">${I.back}</button>`}
+  <button onClick=${onHome} aria-label="ScriptCue home" className=${'flex items-center gap-2.5 min-h-[44px] px-1 rounded-xl'+(canBack?' brandhide':'')}><${Logo}/><span className=${'serif text-xl md:text-2xl font-semibold tracking-wide '+(canBack?'hidden sm:inline':'')}>ScriptCue</span></button>
+  <div className="flex-1"/>
+  <div className="navdock">
+   ${onTips&&h`<button onClick=${onTips} aria-label="Tutorial & pause tips" title="Tutorial & pause tips" className="navact fade navtip"><span className="navico">${I.bulb}</span><span className="navlbl">Tutorial</span></button>`}
+   ${canBack&&h`<button onClick=${onHome} aria-label="Home" className="navact fade"><span className="navico">${I.home}</span><span className="navlbl">Home</span></button>`}
+   <${ThemeMenu} th=${th} setTh=${setTh}/>
+  </div>
+ </div>
+ </header>`}
+
+function Welcome({onStart}){const how=useRef(),[showHow,setShowHow]=useState(false);
+ useEffect(()=>{if(showHow&&how.current)setTimeout(()=>how.current&&how.current.scrollIntoView({behavior:'smooth'}),60)},[showHow]);
+ return h`<div className="max-w-5xl mx-auto px-5 md:px-8 pt-28 md:pt-40 pb-12">
+  <div className="max-w-2xl mx-auto text-center">
+   <h1 className="serif text-[2.75rem] leading-[1.08] md:text-7xl font-semibold"><${Reveal} text="Speak slower." delay=${.1}/><br/><span className="rv"><em className="font-medium" style=${{color:'var(--acc)',animationDelay:'.45s',display:'inline-block'}}>Land</em></span>${' '}<${Reveal} text="every word." delay=${.55}/></h1>
+   <p className="rise mt-5 text-base md:text-lg opacity-75 max-w-lg mx-auto leading-relaxed" style=${{animationDelay:'.2s'}}>Paste any script. ScriptCue adapts to your script type. It helps you in detecting dialogue, rhetorical pivots, and emotional shifts, so every pause lands naturally.</p>
+   <div className="rise mt-8 flex flex-wrap justify-center gap-3" style=${{animationDelay:'.3s'}}>
+    <button onClick=${onStart} className="lux lux-p">Start practicing <span aria-hidden="true">→</span></button>
+    <button onClick=${()=>setShowHow(v=>!v)} aria-expanded=${showHow} className="lux">${showHow?'Hide how it works':'How it works'}</button>
+   </div>
+   <div className="rise mt-12 md:mt-16" style=${{animationDelay:'.5s'}}><${LiveDemo}/><p className="text-xs opacity-50 mt-3 italic tracking-wide">${'P.S. It may still make mistakes, because you do too >.<'}</p></div>
+  </div>
+  ${showHow&&h`<section ref=${how} className="rise mt-20 md:mt-28 scroll-mt-24">
+   <h2 className="serif text-3xl md:text-4xl text-center">Three steps to a calmer delivery</h2>
+   <div className="grid md:grid-cols-3 gap-4 mt-10">${HOW.map(([n,t,d],i)=>h`<div key=${n} className="glass rounded-3xl p-6 rise" style=${{animationDelay:.1+i*.1+'s'}}><div className="serif text-4xl italic" style=${{color:'var(--acc)',opacity:.7}}>${n}</div><div className="serif text-xl font-semibold mt-3">${t}</div><p className="text-sm opacity-70 mt-2 leading-relaxed">${d}</p></div>`)}</div>
+   <div className="text-center mt-10"><button onClick=${onStart} className="lux lux-p">Open ScriptCue</button></div>
+  </section>`}
+ </div>`}
+
+const STAGE_THEME_COLORS={
+ 'Lavender Wave':{base:'rgba(10,10,28,.55)',Story:'#8b6cff',Presentation:'#5b8cff',Speech:'#c06ad8',Debate:'#d4a048'},
+ 'Forest Moss':{base:'rgba(8,20,15,.58)',Story:'#7FAE8B',Presentation:'#5fa8a0',Speech:'#a3c97a',Debate:'#d3b97a'},
+ 'Deep Espresso':{base:'rgba(15,8,6,.6)',Story:'#e69d6c',Presentation:'#d97b59',Speech:'#c98276',Debate:'#e5be73'}
+};
+const CARDS={
+ Story:['Narrate with warmth, dialogue & arc',h`<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7"/>`],
+ Presentation:['Land pivots, numbers & clarity',h`<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8M7 12l3-3 3 2 4-4"/>`],
+ Speech:['Speak with calm authority',h`<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>`],
+ Debate:['Hold your ground & counter sharply',h`<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/>`]};
+const Card=({k,i,th,onPick})=>{const [d,icon]=CARDS[k],pal=STAGE_THEME_COLORS[th]||STAGE_THEME_COLORS['Lavender Wave'],c=pal[k];return h`<button onClick=${()=>onPick(k)} className="card rise" style=${{'--c':c,'--cbase':pal.base,animationDelay:.15+i*.07+'s'}}>
+ <span className="cardicon">${ic(icon)}</span>
+ <span className="flex-1 min-w-0"><span className="fancy block text-2xl">${k}</span><span className="block text-sm opacity-75 mt-0.5">${d}</span></span>
+ <span className="arrow" aria-hidden="true">→</span></button>`};
+
+function Dialer({init,onConfirm}){const it=['English','Banglish','Bangla'],icn=['Aa','Ba','বা'];const [a,setA]=useState(Math.max(0,it.indexOf(init)));const lt=useRef(0),ly=useRef(null),acc=useRef(0),mv=useRef(false);const R=190;
+ const go=d=>setA(x=>Math.max(0,Math.min(2,x+d)));
+ return h`<div className="flex flex-col items-center gap-5 select-none">
+ <div tabIndex="0" aria-label="Language dial, use arrow keys" onKeyDown=${e=>{if(e.key==='ArrowDown'){e.preventDefault();go(1)}if(e.key==='ArrowUp'){e.preventDefault();go(-1)}if(e.key==='Enter')onConfirm(it[a])}} className="relative rounded-3xl" style=${{width:300,height:360,overflow:'hidden',touchAction:'none'}} onWheel=${e=>{const n=Date.now();if(n-lt.current>250){lt.current=n;go(e.deltaY>0?1:-1)}}} onPointerDown=${e=>{ly.current=e.clientY;acc.current=0;mv.current=false}} onPointerMove=${e=>{if(ly.current==null)return;acc.current+=e.clientY-ly.current;ly.current=e.clientY;if(Math.abs(acc.current)>40){mv.current=true;go(acc.current>0?-1:1);acc.current=0}}} onPointerUp=${()=>ly.current=null} onPointerCancel=${()=>ly.current=null}>
+  <svg className="absolute inset-0" width="300" height="360"><circle cx=${220+R} cy="180" r=${R} fill="none" stroke="rgba(255,255,255,.7)" strokeWidth="2.25" strokeLinecap="round" strokeDasharray="2 6" style=${{filter:'drop-shadow(0 0 3px rgba(0,0,0,.5))'}}/></svg>
+  <div className="absolute h-3.5 w-10 rounded-full" style=${{left:236,top:173,background:'var(--acc)',boxShadow:'0 0 14px var(--acc)'}}/>
+  ${it.map((n,i)=>{const t=(i-a)*34*Math.PI/180,on=i===a;return h`<button key=${n} onClick=${()=>{if(!mv.current)setA(i)}} className="absolute flex items-center justify-end gap-3 transition-all duration-500 ease-out" style=${{width:200,height:56,left:20+R*(1-Math.cos(t)),top:180+R*Math.sin(t)-28,opacity:on?1:.85,transform:`rotate(${(i-a)*8}deg)`,color:'var(--ink)'}}>
+   <span className=${'serif italic text-xl '+(on?'px-3 py-1 rounded-full glass':'')} style=${{color:on?'var(--acc)':'var(--ink)',textShadow:on?'none':'0 1px 8px rgba(0,0,0,.55)'}}>${n}</span>
+   <span className="w-14 h-14 rounded-2xl grid place-items-center text-lg transition-all duration-500" style=${{border:'1.5px solid '+(on?'var(--acc)':'rgba(255,255,255,.6)'),background:on?'color-mix(in srgb,var(--acc) 28%,rgba(8,10,24,.35))':'rgba(10,12,28,.38)',backdropFilter:'blur(6px)',WebkitBackdropFilter:'blur(6px)',boxShadow:on?'0 0 26px color-mix(in srgb,var(--acc) 60%,transparent)':'none'}}>${icn[i]}</span></button>`})}
+ </div>
+ <div className="flex items-center gap-3">
+  <button onClick=${()=>go(-1)} disabled=${a===0} aria-label="Previous language" className="iconbtn glass disabled:opacity-30">${I.up}</button>
+  <button onClick=${()=>onConfirm(it[a])} className="lux lux-p">Continue with ${it[a]}</button>
+  <button onClick=${()=>go(1)} disabled=${a===2} aria-label="Next language" className="iconbtn glass disabled:opacity-30">${I.down}</button>
+ </div></div>`}
+
+function ChipSelect({label,value,options,onChange}){const [open,setOpen]=useState(false);const box=useRef(null);
+ useEffect(()=>{if(!open)return;const off=e=>{if(box.current&&!box.current.contains(e.target))setOpen(false)};const esc=e=>{if(e.key==='Escape')setOpen(false)};document.addEventListener('pointerdown',off);document.addEventListener('keydown',esc);return()=>{document.removeEventListener('pointerdown',off);document.removeEventListener('keydown',esc)}},[open]);
+ return h`<div ref=${box} className="relative">
+  <button onClick=${()=>setOpen(o=>!o)} aria-haspopup="listbox" aria-expanded=${open} aria-label=${`${label}: ${value}. Change ${label.toLowerCase()}`} className="chipsel">
+   <span className="chiplbl">${label}</span><span className="fancy text-base">${value}</span><span className=${'chipcaret '+(open?'up':'')} aria-hidden="true">▾</span></button>
+  ${open&&h`<ul role="listbox" className="chipmenu glass fade">${options.map(o=>h`<li key=${o}><button role="option" aria-selected=${o===value} onClick=${()=>{setOpen(false);if(o!==value)onChange(o)}} className=${'chipopt '+(o===value?'on':'')}><span>${o}</span>${o===value&&h`<span aria-hidden="true">✓</span>`}</button></li>`)}</ul>`}
+ </div>`}
+
+function Input({L,mode,txt,setTxt,setMode,setL,onDone}){const w=words(txt);
+ const isSample=txt.trim()===SAMPLES[mode][L].trim();
+ const pickMode=m=>{if(isSample)setTxt(SAMPLES[m][L]);setMode(m)};
+ const pickLang=l=>{if(isSample)setTxt(SAMPLES[mode][l]);setL(l)};
+ return h`<div className="max-w-2xl mx-auto px-4 md:px-6 min-h-full flex flex-col" style=${{paddingTop:'calc(var(--nb-row) + env(safe-area-inset-top, 0px))'}}>
+  <div className="my-auto w-full">
+  <h2 className="serif text-2xl md:text-4xl font-semibold"><${Reveal} text="Paste your script"/></h2>
+  <div className="rise relative z-20 flex flex-nowrap items-center gap-1.5 sm:gap-2 mt-3" style=${{animationDelay:'.1s'}}><${ChipSelect} label="Stage" value=${mode} options=${Object.keys(SAMPLES)} onChange=${pickMode}/><${ChipSelect} label="Language" value=${L} options=${['English','Banglish','Bangla']} onChange=${pickLang}/></div>
+  <div className="rise glass rounded-3xl p-3 md:p-4 mt-4" style=${{animationDelay:'.15s'}}>
+   <textarea value=${txt} onChange=${e=>setTxt(e.target.value)} placeholder=${`Paste your ${L} ${mode.toLowerCase()} here…`} className="scriptbox scriptarea serif w-full rounded-2xl p-4 text-lg leading-relaxed outline-none resize-none" style=${{background:'rgba(0,0,0,.28)',border:'1px solid rgba(255,255,255,.08)',color:'var(--ink)'}}/>
+   <div className="flex flex-wrap justify-between items-center gap-2 px-1 pt-2 text-sm">
+    <span className="opacity-60">${w} ${w===1?'word':'words'}</span>
+    <button onClick=${()=>setTxt(SAMPLES[mode][L])} className="min-h-[40px] px-1 hover:underline underline-offset-4" style=${{color:'var(--acc)'}}>Use a sample ${mode.toLowerCase()} (${L})</button>
+   </div>
+  </div>
+  <p className="rise hidden md:block text-xs opacity-55 mt-3" style=${{animationDelay:'.2s'}}>Tip: each paragraph becomes a practice part. Use quotes ("...") in stories to trigger dialogue shifts.</p>
+  <div className="actbar"><button onClick=${onDone} className="rise lux lux-p w-full" style=${{animationDelay:'.25s'}}>${txt.trim()?'Annotate my script':'Continue with the sample'} <span aria-hidden="true">→</span></button></div>
+  </div>
+ </div>`}
+
+const SPARKS=Array.from({length:44},(_,i)=>{const a=Math.random()*Math.PI*2,r=110+Math.random()*230;return{x:Math.cos(a)*r+'px',y:Math.sin(a)*r+'px',s:10+Math.random()*20+'px',d:(Math.random()*1.6).toFixed(2)+'s',c:i%3}});
+function Celebrate({onAgain,onHome}){const col=['var(--acc)','var(--acc2)','#fff'];
+ return h`<div className="fixed inset-0 z-[60] grid place-items-center px-4" style=${{background:'rgba(0,0,0,.6)',backdropFilter:'blur(6px)'}} role="dialog" aria-modal="true" aria-label="Well done">
+  <div className="relative">
+   ${SPARKS.map((p,i)=>h`<span key=${i} className="spark" aria-hidden="true" style=${{'--x':p.x,'--y':p.y,'--s':p.s,'--d':p.d,color:col[p.c]}}>✦</span>`)}
+   <div className="popin glass relative rounded-[2rem] px-7 py-10 md:px-14 md:py-14 text-center shadow-2xl" style=${{boxShadow:'0 0 80px color-mix(in srgb,var(--acc) 45%,transparent)'}}>
+    <div className="text-4xl mb-3 twinkle" aria-hidden="true" style=${{color:'var(--acc)'}}>✦</div>
+    <div className="serif text-5xl md:text-7xl font-bold leading-none" style=${{background:'linear-gradient(135deg,#fff,var(--acc) 55%,var(--acc2))',WebkitBackgroundClip:'text',backgroundClip:'text',color:'transparent'}}>WELL DONE!!!!</div>
+    <div className="mt-4 text-base md:text-xl font-semibold tracking-[.2em]" style=${{color:'var(--acc)'}}>YOU ARE FULLY PREPARED</div>
+    <div className="flex flex-wrap justify-center gap-2 mt-9"><button onClick=${onHome} className="lux lux-p lux-s">Go home</button><button onClick=${onAgain} className="lux lux-s">Practice again</button></div>
+   </div>
+  </div>
+ </div>`}
+
+function Nav({sc,canBack,onBack,onHome,th,setTh,onTips,onTutorial}){
+ return h`<header className="fixed top-0 inset-x-0 z-40" style=${{paddingTop:'env(safe-area-inset-top)',background:'linear-gradient(to bottom,rgba(4,5,14,.75),rgba(4,5,14,0))'}}>
+ <div className="navrow mx-auto max-w-6xl flex items-center gap-2 sm:gap-3 px-3 md:px-6" style=${{color:'var(--ink)'}}>
+  ${canBack&&h`<button onClick=${onBack} aria-label="Go back" className="iconbtn glass fade">${I.back}</button>`}
+  <button onClick=${onHome} aria-label="ScriptCue home" className=${'flex items-center gap-2.5 min-h-[44px] px-1 rounded-xl'+(canBack?' brandhide':'')}><${Logo}/><span className=${'serif text-xl md:text-2xl font-semibold tracking-wide '+(canBack?'hidden sm:inline':'')}>ScriptCue</span></button>
+  <div className="flex-1"/>
+  <div className="navdock">
+   ${onTips&&h`<button onClick=${onTips} aria-label="Pause tips" title="Pause tips" className="navact fade navtip"><span className="navico">${I.bulb}</span><span className="navlbl">Tips</span></button>`}
+   ${onTutorial&&h`<button onClick=${onTutorial} aria-label="How ScriptCue works" title="How ScriptCue works" className="navact fade"><span className="navico">${I.help}</span><span className="navlbl">Tutorial</span></button>`}
+   ${canBack&&h`<button onClick=${onHome} aria-label="Home" className="navact fade"><span className="navico">${I.home}</span><span className="navlbl">Home</span></button>`}
+   <${ThemeMenu} th=${th} setTh=${setTh}/>
+  </div>
+ </div>
+ </header>`}
+
+function TutorialModal({open,onClose,onStart}){
+ useEffect(()=>{if(!open)return;const esc=e=>{if(e.key==='Escape')onClose()};addEventListener('keydown',esc);return()=>removeEventListener('keydown',esc)},[open,onClose]);
+ if(!open)return null;
+ return h`<div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 md:p-6 fade" style=${{background:'rgba(0,0,0,.62)',backdropFilter:'blur(6px)'}} onClick=${onClose}>
+  <div role="dialog" aria-modal="true" aria-label="How ScriptCue works" onClick=${e=>e.stopPropagation()} className="glass w-full max-w-3xl max-h-[86dvh] overflow-y-auto rounded-3xl p-6 md:p-8 shadow-2xl" style=${{color:'var(--ink)',background:'color-mix(in srgb,#0c0d22 93%,transparent)',borderColor:'color-mix(in srgb,var(--acc) 32%,rgba(255,255,255,.12))'}}>
+   <div className="flex items-start justify-between gap-4">
+    <div><div className="eyebrow">Tutorial</div><h2 className="serif text-2xl md:text-4xl font-semibold mt-1">Three steps to a calmer delivery</h2></div>
+    <button onClick=${onClose} className="iconbtn" aria-label="Close tutorial">${I.close}</button>
+   </div>
+   <div className="grid md:grid-cols-3 gap-3.5 md:gap-4 mt-6">${HOW.map(([n,t,d],i)=>h`<div key=${n} className="rounded-2xl p-5 rise" style=${{background:'rgba(255,255,255,.04)',border:'1px solid rgba(255,255,255,.1)',animationDelay:.05+i*.08+'s'}}><div className="serif text-3xl italic" style=${{color:'var(--acc)',opacity:.8}}>${n}</div><div className="serif text-lg font-semibold mt-2.5">${t}</div><p className="text-sm opacity-75 mt-1.5 leading-relaxed">${d}</p></div>`)}</div>
+   <div className="mt-7 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5">
+    <button onClick=${onClose} className="qbtn w-full sm:w-auto">Got it</button>
+    ${onStart&&h`<button onClick=${()=>{onClose();onStart()}} className="lux lux-p lux-s w-full sm:w-auto">Start practicing <span aria-hidden="true">→</span></button>`}
+   </div>
+  </div>
+ </div>`}
+
+function Welcome({onStart}){
+ return h`<div className="max-w-5xl mx-auto px-5 md:px-8 min-h-full flex flex-col" style=${{paddingTop:'calc(var(--nb-row) + env(safe-area-inset-top, 0px))',paddingBottom:'max(1rem, env(safe-area-inset-bottom, 0px))'}}>
+  <div className="max-w-2xl mx-auto text-center hero-copy w-full my-auto">
+   <h1 className="serif leading-[1.08] font-semibold" style=${{fontSize:'clamp(2.1rem, min(11.5vw, 7.2vh + .4rem), 4.5rem)'}}><${Reveal} text="Speak slower." delay=${.1}/><br/><span className="rv"><em className="font-medium" style=${{color:'var(--acc)',animationDelay:'.45s',display:'inline-block'}}>Land</em></span>${' '}<${Reveal} text="every word." delay=${.55}/></h1>
+   <p className="rise heroP opacity-75 max-w-lg md:max-w-xl mx-auto leading-relaxed" style=${{animationDelay:'.2s'}}>Paste any script. ScriptCue adapts to your script type. It helps you in detecting dialogue, rhetorical pivots, and emotional shifts, so every pause lands naturally.</p>
+   <div className="rise heroBtns flex justify-center" style=${{animationDelay:'.3s'}}>
+    <button onClick=${onStart} className="lux lux-p">Start practicing <span aria-hidden="true">→</span></button>
+   </div>
+   <div className="rise heroDemo" style=${{animationDelay:'.5s'}}><${LiveDemo}/><p className="psline text-xs opacity-50 mt-2 italic tracking-wide">${'P.S. It may still make mistakes, because you do too >.<'}</p></div>
+  </div>
+ </div>`}
+
+const STAGE_CYCLE={
+ Story:['dialogue','warm','hurt','sad','fear','joy','shock','longing','anger','calm'],
+ Presentation:['emphasis','pivot','resolve','warm','shock','calm'],
+ Speech:['resolve','emphasis','pivot','warm','joy','hurt','calm'],
+ Debate:['pivot','emphasis','resolve','anger','resent','shock','calm']
+};
+
+/* Small saved-state helper: keeps notes and custom tones per script, so they survive going back or a refresh */
+const hashStr=s=>{let x=5381;for(let i=0;i<s.length;i++)x=((x<<5)+x+s.charCodeAt(i))|0;return (x>>>0).toString(36)};
+const loadJ=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const saveJ=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+function useStored(key,init){
+ const [st,setSt]=useState(()=>({k:key,v:loadJ(key,init)}));
+ const v=st.k===key?st.v:loadJ(key,init);
+ useEffect(()=>{if(st.k!==key)setSt({k:key,v:loadJ(key,init)})},[key]);
+ useEffect(()=>{if(st.k===key)saveJ(key,st.v)},[st,key]);
+ const set=f=>setSt(s=>{const base=s.k===key?s.v:loadJ(key,init);return{k:key,v:typeof f==='function'?f(base):f}});
+ return [v,set];
+}
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+
+function ToneSheet({info,mode,L,recent,onPick,onClose}){const [val,setVal]=useState(info.e==='custom'?info.n:'');const inp=useRef();
+ const list=STAGE_CYCLE[mode]||STAGE_CYCLE.Speech;
+ const save=()=>{const t=val.trim();if(t)onPick({e:'custom',c:t.slice(0,40)})};
+ return h`<div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 fade" style=${{background:'rgba(0,0,0,.55)'}} onClick=${onClose}>
+  <div role="dialog" aria-label="Choose a tone" onClick=${e=>e.stopPropagation()} className="glass w-full max-w-md rounded-3xl p-5 md:p-6" style=${{color:'var(--ink)',background:'color-mix(in srgb,#0c0d22 92%,transparent)'}}>
+   <div className="flex justify-between items-start gap-3"><div><div className="eyebrow">Tone for this line</div><p className="serif text-lg mt-1.5 opacity-85 line-clamp-2">“${info.t.trim()}”</p></div><button onClick=${onClose} className="iconbtn" aria-label="Close">${I.close}</button></div>
+   <div className="mt-5 text-xs uppercase tracking-wider opacity-55">Write your own</div>
+   <div className="flex gap-2 mt-2"><input ref=${inp} value=${val} maxLength="40" onChange=${e=>setVal(e.target.value)} onKeyDown=${e=>{if(e.key==='Enter')save()}} placeholder="e.g. teasing, whisper, proud but shaky" className="nfield flex-1" style=${{resize:'none'}}/><button onClick=${save} disabled=${!val.trim()} className="lux lux-s lux-p disabled:opacity-40">Use</button></div>
+   ${recent.length>0&&h`<div className="mt-4"><div className="text-xs uppercase tracking-wider opacity-55">Your tones</div><div className="flex flex-wrap gap-2 mt-2">${recent.map(c=>h`<button key=${c} onClick=${()=>onPick({e:'custom',c})} className=${'tchip mine '+(info.e==='custom'&&info.n===c?'on':'')}>${c}</button>`)}</div></div>`}
+   <div className="mt-4"><div className="text-xs uppercase tracking-wider opacity-55">Suggested for ${mode.toLowerCase()}</div><div className="flex flex-wrap gap-2 mt-2">${list.map(e=>h`<button key=${e} title=${getCueLabel(L,mode,e)} onClick=${()=>onPick({e})} className=${'tchip '+(info.e===e?'on':'')}>${cap(e)}</button>`)}</div></div>
+   <div className="flex items-center justify-between gap-2 mt-6 pt-4 border-t border-white/10"><button onClick=${()=>onPick({e:'none'})} aria-pressed=${info.e==='none'} className=${'qbtn '+(info.e==='none'?'on':'')}>${I.none}No tone</button>${info.ov&&h`<button onClick=${()=>onPick(null)} className="qbtn resetbtn"><span className="rot" aria-hidden="true">${I.reset}</span>Back to automatic</button>`}</div>
+  </div></div>`}
+
+const PAUSE_MIN=0.1,PAUSE_MAX=10;
+const clampS=v=>Math.round(Math.min(PAUSE_MAX,Math.max(PAUSE_MIN,v))*10)/10;
+function PauseSheet({info,onPick,onClose}){const [val,setVal]=useState(String(info.s));
+ const n=parseFloat(val),ok=isFinite(n)&&n>0;
+ const nudge=d=>setVal(v=>String(clampS((parseFloat(v)||0)+d)));
+ const save=()=>{if(ok)onPick(clampS(n))};
+ return h`<div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 fade" style=${{background:'rgba(0,0,0,.55)'}} onClick=${onClose}>
+  <div role="dialog" aria-label="Choose a pause length" onClick=${e=>e.stopPropagation()} className="glass w-full max-w-md rounded-3xl p-5 md:p-6" style=${{color:'var(--ink)',background:'color-mix(in srgb,#0c0d22 92%,transparent)'}}>
+   <div className="flex justify-between items-start gap-3"><div><div className="eyebrow">Pause after this line</div><p className="serif text-lg mt-1.5 opacity-85 line-clamp-2">“${info.t.trim()}”</p></div><button onClick=${onClose} className="iconbtn" aria-label="Close">${I.close}</button></div>
+   <div className="mt-5 text-xs uppercase tracking-wider opacity-55">Set your own</div>
+   <div className="flex items-center gap-2 mt-2">
+    <button onClick=${()=>nudge(-0.5)} aria-label="Half a second less" className="iconbtn glass text-xl">−</button>
+    <div className="relative flex-1"><input type="number" inputMode="decimal" min=${PAUSE_MIN} max=${PAUSE_MAX} step="0.1" value=${val} onChange=${e=>setVal(e.target.value)} onKeyDown=${e=>{if(e.key==='Enter')save()}} aria-label="Pause length in seconds" className="nfield serif text-center text-2xl" style=${{resize:'none',paddingRight:'2.2rem'}}/><span className="absolute right-3 top-1/2 -translate-y-1/2 opacity-55 pointer-events-none">sec</span></div>
+    <button onClick=${()=>nudge(0.5)} aria-label="Half a second more" className="iconbtn glass text-xl">+</button>
+   </div>
+   <p className="text-[11px] opacity-45 mt-2">Any length from ${PAUSE_MIN} to ${PAUSE_MAX} seconds, like 1.2 or 5.</p>
+   <div className="mt-4"><div className="text-xs uppercase tracking-wider opacity-55">Quick picks</div><div className="flex flex-wrap gap-2 mt-2">${[0.5,1,1.5,2,2.5,3,4,5].map(s=>h`<button key=${s} onClick=${()=>onPick(s)} className=${'tchip '+(info.s===s?'on':'')}>${s}s</button>`)}</div></div>
+   <div className="flex items-center justify-between gap-2 mt-6 pt-4 border-t border-white/10">${info.ov?h`<button onClick=${()=>onPick(null)} className="ghost">↺ Automatic (${info.auto}s)</button>`:h`<span className="text-xs opacity-55">Automatic: ${info.auto}s</span>`}<button onClick=${save} disabled=${!ok} className="lux lux-s lux-p min-w-[110px] disabled:opacity-40">Use ${ok?clampS(n)+'s':''}</button></div>
+  </div></div>`}
+
+function TipsBody({L}){
+ const [store,setStore]=useStored('vp-mytips',{});
+ const mine=store[L]||{},edit=mine.edit||{},hidden=mine.hidden||[],extra=[...(mine.extra||[])].sort((a,b)=>a.s-b.s);
+ const upd=f=>setStore(st=>{const c=st[L]||{};return{...st,[L]:f({edit:{...(c.edit||{})},extra:[...(c.extra||[])],hidden:[...(c.hidden||[])]})}});
+ const [ed,setEd]=useState(null);
+ const ranges=['≤1s','1.5–2s','2.5–4s'];
+ const num=parseFloat(ed&&ed.s),okS=ed&&ed.k[0]!=='d'?isFinite(num)&&num>0:true,okT=!!(ed&&ed.t.trim()),ok=okS&&okT;
+ const save=()=>{if(!ed||!ok)return;const t=ed.t.trim(),k=ed.k[0],id=ed.k.slice(1);
+  if(k==='n')upd(c=>({...c,extra:[...c.extra,{id:Date.now().toString(36),s:clampS(num),t}]}));
+  else if(k==='d')upd(c=>{const e={...c.edit};if(t===TIPS[L][+id])delete e[id];else e[id]=t;return{...c,edit:e}});
+  else upd(c=>({...c,extra:c.extra.map(x=>x.id===id?{...x,s:clampS(num),t}:x)}));
+  setEd(null)};
+ const del=()=>{const k=ed.k[0],id=ed.k.slice(1);
+  if(k==='d')upd(c=>{const e={...c.edit};delete e[id];return{...c,edit:e,hidden:[...c.hidden.filter(x=>x!==id),id]}});
+  else upd(c=>({...c,extra:c.extra.filter(x=>x.id!==id)}));
+  setEd(null)};
+ const useDefault=()=>{const id=ed.k.slice(1);upd(c=>{const e={...c.edit};delete e[id];return{...c,edit:e}});setEd(null)};
+ const restore=()=>{setEd(null);upd(c=>({...c,hidden:[]}))};
+ const card='mb-3 rounded-2xl p-4 bg-white/5 border border-white/10';
+ const form=!ed?null:h`<div key=${'f'+ed.k} className=${'fade mb-3 rounded-2xl p-4 bg-white/5 border'} style=${{borderColor:'color-mix(in srgb,var(--acc) 55%,transparent)'}}>
+  ${ed.k[0]!=='d'&&h`<div><div className="text-xs uppercase tracking-wider opacity-55">Pause length</div><div className="relative mt-2"><input type="number" inputMode="decimal" min=${PAUSE_MIN} max=${PAUSE_MAX} step="0.1" value=${ed.s} onChange=${e=>setEd({...ed,s:e.target.value})} onKeyDown=${e=>{if(e.key==='Enter')save()}} aria-label="Pause length in seconds" className="nfield text-center text-lg" style=${{resize:'none',paddingRight:'2.2rem'}}/><span className="absolute right-3 top-1/2 -translate-y-1/2 opacity-55 pointer-events-none text-sm">sec</span></div></div>`}
+  <div className=${'text-xs uppercase tracking-wider opacity-55 '+(ed.k[0]!=='d'?'mt-3':'')}>${ed.k[0]==='d'?'Your word or phrase for '+ranges[+ed.k.slice(1)]+' pauses':'Pause word or phrase'}</div>
+  <input type="text" maxLength="80" autoFocus value=${ed.t} onChange=${e=>setEd({...ed,t:e.target.value})} onKeyDown=${e=>{if(e.key==='Enter')save();if(e.key==='Escape'){e.stopPropagation();setEd(null)}}} placeholder=${ed.k[0]==='d'?TIPS[L][+ed.k.slice(1)]:'e.g. Smile and look up'} aria-label="Pause word or phrase" className="nfield mt-2 text-base"/>
+  <div className="flex flex-wrap items-center justify-between gap-2 mt-3">
+   ${ed.k[0]==='n'?h`<span/>`:h`<div className="flex items-center"><button onClick=${del} className="ghost">Delete</button>${ed.k[0]==='d'&&edit[ed.k.slice(1)]!==undefined&&h`<button onClick=${useDefault} className="ghost">↺ Default</button>`}</div>`}
+   <div className="flex items-center gap-1"><button onClick=${()=>setEd(null)} className="ghost">Cancel</button><button onClick=${save} disabled=${!ok} className="lux lux-s lux-p min-w-[90px] disabled:opacity-40">Save</button></div>
+  </div></div>`;
+ const row=(k,s,text,tag)=>ed&&ed.k===k?form:h`<div key=${k} className=${card}><div className="flex items-center justify-between gap-2"><div className="flex items-center gap-2 min-w-0"><span className=${'badge b'+bk(s)} style=${{margin:0,fontSize:'.75rem',cursor:'default'}}>Pause · ${s}s</span>${tag&&h`<span className="text-[11px] opacity-50">${tag}</span>`}</div><button onClick=${()=>setEd({k,s:String(s),t:text})} className="iconbtn glass flex-none" style=${{width:36,height:36}} aria-label="Edit this tip" title="Use your own word">${I.pen}</button></div><div className="mt-2 text-lg break-words">${text}</div></div>`;
+ return h`<div>
+  <p className="text-sm opacity-65 mb-5">How to fill each pause without rushing. Tap the pencil to change a tip, delete it, or add one of your own.</p>
+  ${[0,1,2].filter(i=>!hidden.includes(String(i))).map(i=>ed&&ed.k==='d'+i?form:h`<div key=${'d'+i} className=${card}><div className="flex items-center justify-between gap-2"><div className="flex items-center gap-2 min-w-0"><span className=${'badge b'+(i+1)} style=${{margin:0,fontSize:'.75rem',cursor:'default'}}>Pause · ${ranges[i]}</span>${edit[i]!==undefined&&h`<span className="text-[11px] opacity-50">yours</span>`}</div><button onClick=${()=>setEd({k:'d'+i,s:'',t:edit[i]!==undefined?edit[i]:TIPS[L][i]})} className="iconbtn glass flex-none" style=${{width:36,height:36}} aria-label="Use your own word for this pause" title="Use your own word">${I.pen}</button></div><div className="mt-2 text-lg break-words">${edit[i]!==undefined?edit[i]:TIPS[L][i]}</div></div>`)}
+  ${extra.map(x=>row('x'+x.id,x.s,x.t,'yours'))}
+  ${hidden.length>0&&h`<div className="text-center mb-2"><button onClick=${restore} className="ghost">↺ Restore default tips</button></div>`}
+  ${ed&&ed.k==='n'?form:h`<button onClick=${()=>setEd({k:'n',s:'2',t:''})} className="qbtn w-full mt-1">+ Add your own pause tip</button>`}
+  <p className="text-[11px] opacity-45 mt-4">Your tips are saved on this device, separately for each language.</p>
+ </div>`}
+
+/* Micro-pill right above a tapped word: lets users choose Highlight or Add note with one tap */
+function WordMicroPill({el,w,marked,onHighlight,onAddNote,onClose}){
+ const ref=useRef(),[pos,setPos]=useState(null);
+ const place=()=>{if(!el||!ref.current)return;const r=el.getBoundingClientRect(),pw=ref.current.offsetWidth,ph=ref.current.offsetHeight;
+  const left=Math.min(Math.max(12,r.left+r.width/2-pw/2),innerWidth-pw-12);
+  let top=r.top-ph-10;
+  if(top<78)top=r.bottom+10;
+  setPos({left,top})};
+ useEffect(()=>{place();addEventListener('resize',place);addEventListener('scroll',place,true);
+  return()=>{removeEventListener('resize',place);removeEventListener('scroll',place,true)}},[]);
+ return h`<div className="wpill-bg" onClick=${onClose}/>
+ <div ref=${ref} role="toolbar" aria-label=${'Actions for '+w} className="wpill" style=${pos?{left:pos.left,top:pos.top}:{left:-9999,top:0}}>
+  <button type="button" onClick=${onHighlight} className=${'wpill-btn'+(marked?'':' primary')}>${marked?I.close:I.sparkle}<span>${marked?'Unhighlight':'Highlight'}</span></button>
+  <span className="wpill-sep" aria-hidden="true"/>
+  <button type="button" onClick=${onAddNote} className="wpill-btn">${I.pen}<span>${marked?'Edit note':'Add note'}</span></button>
+ </div>`}
+
+/* Note card: opens right beside a highlighted word (a bottom card on phones). Saves as you type. */
+function WordPop({el,m,onNote,onDrop,onClose}){
+ const ref=useRef(),ta=useRef(),[pos,setPos]=useState(null),phone=matchMedia('(max-width:639px)').matches;
+ const place=()=>{if(phone||!el||!ref.current)return;const r=el.getBoundingClientRect(),w=ref.current.offsetWidth,hh=ref.current.offsetHeight;
+  const left=Math.min(Math.max(12,r.left+r.width/2-w/2),innerWidth-w-12);let top=r.bottom+12,up=false;
+  if(top+hh>innerHeight-12&&r.top-hh-12>12){top=r.top-hh-12;up=true}
+  setPos({left,top,up,ax:Math.min(Math.max(18,r.left+r.width/2-left),w-18)})};
+ useEffect(()=>{place();const t=setTimeout(()=>{if(ta.current)ta.current.focus({preventScroll:true})},120);
+  const sc=()=>place();addEventListener('resize',sc);addEventListener('scroll',sc,true);
+  return()=>{clearTimeout(t);removeEventListener('resize',sc);removeEventListener('scroll',sc,true)}},[]);
+ const st=phone?{}:pos?{left:pos.left,top:pos.top,'--ax':pos.ax+'px'}:{left:-9999,top:0};
+ return h`<div className="wpop-bg" onClick=${onClose}/>
+ <div ref=${ref} role="dialog" aria-label=${'Note for '+m.w} className=${'wpop'+(phone?' sheet':'')+(pos&&pos.up?' up':'')} style=${st}>
+  <div className="flex items-center justify-between gap-3"><span className="wpop-word serif">${m.w}</span><button onClick=${onClose} className="wpop-x" aria-label="Close note">${I.close}</button></div>
+  <textarea ref=${ta} rows="2" value=${m.n||''} onChange=${e=>onNote(e.target.value)} onKeyDown=${e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();onClose()}}} placeholder="Meaning, how to say it…" className="wpop-in"/>
+  <div className="flex items-center justify-between gap-2 mt-2.5"><button onClick=${onDrop} className="wpop-rm">Remove highlight</button><button onClick=${onClose} className="wpop-ok">${m.n?'Save':'Done'}</button></div>
+ </div>`}
+
+function NotesPanel({open,onClose,notes,setNotes,hot,parts}){
+ const partOf=useMemo(()=>{const m={};(parts||[]).forEach((p,pi)=>p.forEach(g=>{m[g.id]=pi+1}));return m},[parts]);
+ const ents=Object.entries(notes.marks).sort((a,b)=>(a[1].t||0)-(b[1].t||0));const refs=useRef({});
+ useEffect(()=>{if(open&&hot&&refs.current[hot]){const el=refs.current[hot];el.scrollIntoView({block:'nearest',behavior:'smooth'});setTimeout(()=>el.focus({preventScroll:true}),250)}},[hot,open]);
+ const setNote=(k,n)=>setNotes(s=>({...s,marks:{...s.marks,[k]:{...s.marks[k],n}}}));
+ const drop=k=>setNotes(s=>{const m={...s.marks};delete m[k];return{...s,marks:m}});
+ return h`<aside className=${'npanel glass '+(open?'':'closed')} aria-label="Your annotations and notes" aria-hidden=${!open}>
+  <div className="flex justify-between items-start gap-3"><div><div className="eyebrow">Annotate</div><div className="serif text-2xl mt-1">Words & Reminders</div></div><button onClick=${onClose} className="iconbtn" aria-label="Close annotations">${I.close}</button></div>
+  <div className="mt-5 flex items-center justify-between gap-2"><span className="text-xs uppercase tracking-wider opacity-55">Highlighted words${ents.length?' · '+ents.length:''}</span></div>
+  ${ents.length===0?h`<p className="text-sm opacity-60 mt-3 leading-relaxed">Tap any word in your script while <b>Annotate</b> is active to <b>Highlight</b> it or <b>Add a note</b> right away.</p>`:h`<div className="grid gap-2 mt-3">${ents.map(([k,m])=>{const pNum=partOf[k.split(':')[0]];return h`<div key=${k} className=${'wrow '+(hot===k?'hot':'')}>
+   <div className="flex items-center justify-between gap-2"><div className="flex items-center gap-2 min-w-0"><span className="wrow-w serif">${m.w}</span>${pNum&&h`<span className="text-[11px] opacity-45">Part ${pNum}</span>`}</div><button onClick=${()=>drop(k)} className="wrow-x" aria-label=${'Remove '+m.w}>${I.close}</button></div>
+   <input ref=${el=>{if(el)refs.current[k]=el}} value=${m.n||''} onChange=${e=>setNote(k,e.target.value)} placeholder="Add a note…" className="wrow-in"/></div>`})}</div>`}
+  <div className="mt-6 text-xs uppercase tracking-wider opacity-55">Script reminders</div>
+  <textarea rows="4" value=${notes.memo} onChange=${e=>setNotes(s=>({...s,memo:e.target.value}))} placeholder="Anything else to remember: slow down in part 2, smile at the end, look up after the question…" className="nfield mt-2"/>
+  <p className="text-[11px] opacity-45 mt-3">Highlights and reminders are saved on this device for this script.</p>
+ </aside>`}
+
+I.mark=ic(h`<path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/>`);
+function Studio({L,mode,text,onHome,onEdit,starts,setStarts,tips,setTips}){
+ const defStarts=useMemo(()=>segsOf(text).st,[text]);
+ const cur=starts||defStarts;
+ const baseParts=useMemo(()=>parse(text,L,mode,starts),[text,L,mode,starts]);
+ const [editParts,setEditParts]=useState(false);
+ const changeStarts=fn=>{setStarts([...new Set(fn(cur))].sort((a,b)=>a-b));setSt({});setSel(null);setQ(null);setRd(1)};
+ const cutAt=k=>changeStarts(s=>[...s,k]);
+ const joinAt=k=>changeStarts(s=>s.filter(x=>x!==k));
+ const customParts=!!starts&&starts.join()!==defStarts.join();
+ const th=hashStr(text);
+ const [overrides,setOverrides]=useStored('vp-cues:'+hashStr(text+'|'+L+'|'+mode),{});
+ const [notes,setNotes]=useStored('vp-notes-v2:'+th,{marks:{},memo:''});
+ const [myTones,setMyTones]=useStored('vp-mytones',[]);
+ const [seenEdit,setSeenEdit]=useStored('vp-edit-seen',false);
+ const [toneView,setToneView]=useStored('vp-toneview','full');
+ const [annotate,setAnnotate]=useState(false),[hot,setHot]=useState(null),[toneFor,setToneFor]=useState(null);
+ const [pill,setPill]=useState(null),[pop,setPop]=useState(null);
+ const noteCount=Object.keys(notes.marks).length+(notes.memo.trim()?1:0);
+
+ // Merge auto-detected annotations with user manual overrides (incl. custom written tones)
+ const parts=useMemo(()=>baseParts.map(p=>p.map(g=>{
+  const ov=overrides[g.id];
+  if(!ov)return g;
+  const emo=ov.e!==undefined?ov.e:g.e;
+  const n=ov.e===undefined?g.n:emo==='none'?'':emo==='custom'?ov.c:getCueLabel(L,mode,emo);
+  const s=ov.s!==undefined?ov.s:g.s;
+  return{...g,e:emo,n,s};
+ })),[baseParts,overrides,L,mode]);
+
+ // Tapping a tone opens the picker: presets, your saved tones, or write your own
+ const openTone=id=>{setSeenEdit(()=>true);const g=parts.flat().find(x=>x.id===id);if(g)setToneFor({id,e:g.e,n:g.n,t:g.t,ov:!!(overrides[id]&&overrides[id].e!==undefined)})};
+ const pickTone=v=>{const id=toneFor.id;
+  setOverrides(prev=>{const cur={...(prev[id]||{})};delete cur.e;delete cur.c;if(v)Object.assign(cur,v);const nx={...prev};if(Object.keys(cur).length)nx[id]=cur;else delete nx[id];return nx});
+  if(v&&v.e==='custom')setMyTones(l=>[v.c,...l.filter(x=>x.toLowerCase()!==v.c.toLowerCase())].slice(0,10));
+  setToneFor(null)};
+
+ // Unified Annotate word interaction:
+ // - In Annotate mode: tapping any word opens the quick micro-pill (Highlight / Add note)
+ // - Outside Annotate mode: tapping an already highlighted word opens its note card directly
+ const onWord=(k,w,el)=>{
+  const m=notes.marks[k];
+  if(annotate){
+   try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}
+   setPop(null);
+   setPill(p=>p&&p.k===k?null:{k,w,el});
+   return;
+  }
+  if(m){setPill(null);setPop({k,el})}
+ };
+ const pillHighlight=()=>{
+  if(!pill)return;
+  const{k,w}=pill,m=notes.marks[k];
+  if(m){setNotes(s=>{const mk={...s.marks};delete mk[k];return{...s,marks:mk}})}
+  else{setNotes(s=>({...s,marks:{...s.marks,[k]:{w,n:'',t:Date.now()}}}));if(matchMedia('(min-width:1024px)').matches)setHot(k)}
+  setPill(null);
+ };
+ const pillAddNote=()=>{
+  if(!pill)return;
+  const{k,w,el}=pill;
+  if(!notes.marks[k]){setNotes(s=>({...s,marks:{...s.marks,[k]:{w,n:'',t:Date.now()}}}))}
+  setPill(null);
+  setPop({k,el});
+ };
+ const markCount=Object.keys(notes.marks).length;
+ const toggleAnnotate=v=>{setAnnotate(v);setPill(null);setPop(null);setHot(null)};
+ const markProps={marks:notes.marks,markMode:annotate,selKey:(pill&&pill.k)||(pop&&pop.k)||null,onWord};
+
+ // Tapping a pause opens the picker: quick presets or type any length
+ const [pauseFor,setPauseFor]=useState(null);
+ const cyclePause=id=>{setSeenEdit(()=>true);const g=parts.flat().find(x=>x.id===id),b=baseParts.flat().find(x=>x.id===id);
+  if(g)setPauseFor({id,s:g.s,auto:b?b.s:g.s,t:g.t,ov:!!(overrides[id]&&overrides[id].s!==undefined)})};
+ const pickPause=s=>{const id=pauseFor.id;
+  setOverrides(prev=>{const cur={...(prev[id]||{})};delete cur.s;if(s!=null)cur.s=s;const nx={...prev};if(Object.keys(cur).length)nx[id]=cur;else delete nx[id];return nx});
+  setPauseFor(null)};
+
+ const qOrder=useMemo(()=>{const a=QUOTES.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},[text]),qUsed=useRef({}),qNext=useRef(0);
+ const [focus,setFocus]=useState(false),[pillStretch,setPillStretch]=useState(false),[sel,setSel]=useState(null),[rd,setRd]=useState(1),[total,setTotal]=useState(3),[q,setQ]=useState(null),[st,setSt]=useState({}),[party,setParty]=useState(false);
+ const switchMode=v=>{if(!editParts&&focus===v)return;setPillStretch(true);setTimeout(()=>setPillStretch(false),400);setEditParts(false);setFocus(v);reset()};
+ useEffect(()=>{const k=e=>{if(e.key==='Escape'){setTips(false);if(pill)setPill(null);else if(pop)setPop(null);else setAnnotate(false)}};addEventListener('keydown',k);return()=>removeEventListener('keydown',k)},[pill,pop]);
+ const all=parts.flat(),allDone=parts.every((_,i)=>st[i]);
+ const reset=()=>{setSel(null);setQ(null);setRd(1);setPill(null);setPop(null)};
+ const setN=n=>{n=Math.max(1,Math.min(10,Math.round(+n)||1));setTotal(n);if(rd>n)setRd(n)};
+ const finish=()=>{setSt(s=>({...s,[sel]:'done'}));setQ(()=>{if(qUsed.current[sel]==null){qUsed.current[sel]=qOrder[qNext.current%qOrder.length];qNext.current++}return QUOTES[qUsed.current[sel]]})};
+ const nextR=()=>rd<total?setRd(rd+1):finish();
+ const skipPart=()=>{setSt(s=>({...s,[sel]:s[sel]==='done'?'done':'skipped'}));reset()};
+ const partDone=()=>{reset();if(allDone)setParty(true)};
+ const again=()=>{setParty(false);setSt({});qUsed.current={};reset()};
+ const B=(l,f,p)=>h`<button onClick=${f} className=${'lux lux-s '+(p?'lux-p':'')}>${l}</button>`;
+ const times=total===1?'once':total+' times';
+ const hasOverrides=Object.keys(overrides).length>0;
+ const [spin,setSpin]=useState(false);
+ const resetCues=()=>{if(spin)return;setSpin(true);setTimeout(()=>{setOverrides({});setSpin(false)},450)};
+
+ return h`<div className=${'mx-auto px-4 md:px-6 '+(annotate?'pb-32':'pb-10')+' transition-[max-width] duration-500 '+(annotate?'max-w-6xl lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-6 lg:items-start':'max-w-3xl')} style=${{paddingTop:'calc(var(--nb-row) + env(safe-area-inset-top, 0px) + 2px)'}}>
+  <div className="min-w-0">
+  <div className="rise flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+    <h2 className="serif text-2xl md:text-3xl font-semibold"><${Reveal} text="Practice studio" delay=${.05}/></h2>
+    <span className="fancy text-sm md:text-base">${mode} · ${L}</span>
+    <span className="ml-auto text-xs opacity-60 whitespace-nowrap">${parts.length} ${parts.length===1?'part':'parts'} · ${all.length} ${all.length===1?'pause':'pauses'} · ${words(text)} words</span>
+   </div>
+   <div className="rise studiobar flex items-center gap-2 mt-3" style=${{animationDelay:'.08s'}}>
+    <div className="segwrap flex-1 sm:flex-none" role="tablist">
+     <span aria-hidden="true" className=${'segpill'+(focus&&!editParts?' right':'')+(pillStretch?' stretch':'')}/>
+     ${[['Full script',false],['Practice by part',true]].map(([l,v])=>h`<button key=${l} role="tab" aria-selected=${!editParts&&focus===v} onClick=${()=>switchMode(v)} className=${'segbtn '+(!editParts&&focus===v?'on':'')}>${v?h`Practice<span className="hidden sm:inline"> by part</span>`:l}</button>`)}
+    </div>
+   </div>
+   <div key=${(editParts?'e':focus?'f':'a')+sel+rd+(q?'q':'')} className=${'glass rounded-3xl px-4 py-4 md:px-8 md:py-6 mt-3 rise'+(annotate&&!editParts?' marking':'')}>
+   ${!editParts&&(!focus||(sel!=null&&q==null))&&h`<div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-4 pb-3 border-b border-white/10">
+    <button onClick=${()=>toggleAnnotate(!annotate)} aria-pressed=${annotate} title="Highlight words and add notes" className=${'qbtn stripbtn '+(annotate?'on':'')}>${I.mark}${annotate?'Done':'Annotate'}${!annotate&&noteCount>0&&h`<span className="cnt">${noteCount}</span>`}</button>
+    ${!focus&&h`<button onClick=${onEdit} aria-label="Edit script" title="Pasted the wrong script? Edit it here" className="qbtn stripbtn">${I.pen}<span className="hidden sm:inline">Edit script</span></button><button onClick=${()=>{setEditParts(true);reset()}} aria-label="Edit parts" title="Split or join parts" className="qbtn stripbtn"><span aria-hidden="true">✂</span><span className="hidden sm:inline">Edit parts</span></button>${hasOverrides&&h`<button onClick=${resetCues} title="Put every tone and pause back to automatic" aria-label="Reset all edited tones and pauses to automatic" className=${'qbtn stripbtn resetbtn resetdesk '+(spin?'spin':'')}><span className="rot" aria-hidden="true">${I.reset}</span><span className="hidden sm:inline">Reset cues</span><span className="cnt">${Object.keys(overrides).length}</span></button>`}`}
+    <div className="ml-auto"><${ToneViewSelector} value=${toneView} setValue=${setToneView} onReset=${resetCues} resetCount=${hasOverrides?Object.keys(overrides).length:0}/></div>
+   </div>`}
+   ${editParts&&h`<div>
+    <div className="flex flex-wrap items-start justify-between gap-3 mb-5">
+     <div><div className="serif text-2xl">Edit parts</div><p className="text-sm opacity-65 mt-1 max-w-md">Tap <span className="cut strong" style=${{cursor:'default',fontSize:'.8em'}}>✂</span> to start a new part there. Tap “Join with part above” to merge two parts.</p></div>
+     ${customParts&&h`<button onClick=${()=>changeStarts(()=>defStarts)} className="qbtn">↺ Reset to paragraphs</button>`}
+    </div>
+    <div className="grid gap-3">${parts.map((p,i)=>h`<div key=${'e'+p[0].k} className="editpart">
+     <div className="flex items-center justify-between gap-2 mb-2"><span className="eyebrow">Part ${i+1} · ${p.length} ${p.length===1?'phrase':'phrases'}</span>${i>0&&h`<button onClick=${()=>joinAt(p[0].k)} className="joinbtn">↑ Join with part above</button>`}</div>
+     <p className="serif text-lg md:text-xl leading-relaxed">${p.map((g,j)=>h`<span key=${g.id}>${g.t}${j<p.length-1&&h`<button type="button" onClick=${()=>cutAt(p[j+1].k)} title="Start a new part after this" aria-label=${'Split part '+(i+1)+' here'} className=${'cut '+(/[.!?।…]/.test(g.t.slice(-1))?'strong':'')}>✂</button>`} </span>`)}</p>
+    </div>`)}</div>
+    <div className="mt-6 flex justify-center">${B('Done editing',()=>setEditParts(false),1)}</div>
+   </div>`}
+   ${!editParts&&!focus&&h`<div className="partmerge">${parts.map((p,i)=>h`<section key=${i} className=${i?'mt-12':''}><div className="partlabel"><span className="eyebrow">Part ${i+1}</span></div><${Ann} part=${p} hint=${!seenEdit&&i===0} toneView=${toneView} onCycleMood=${openTone} onCyclePause=${cyclePause} ...${markProps}/></section>`)}</div>`}
+   ${!editParts&&focus&&sel==null&&h`<div><div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-5"><div><div className="serif text-2xl">Choose a part</div><p className="text-sm opacity-60 mt-1">Each part is practiced ${times}. Tap Done after each round, or skip anytime.</p></div>
+    <div className="flex items-center gap-2 flex-none"><span className="text-xs uppercase tracking-wider opacity-55">Rounds</span><div className="stepper glass">
+     <button onClick=${()=>setN(total-1)} disabled=${total<=1} aria-label="Fewer rounds" className="stepbtn">−</button>
+     <input type="number" min="1" max="10" value=${total} onChange=${e=>setN(e.target.value)} aria-label="Rounds per part" className="serif stepnum"/>
+     <button onClick=${()=>setN(total+1)} disabled=${total>=10} aria-label="More rounds" className="stepbtn">+</button>
+    </div></div></div><div className="grid gap-3">${parts.map((p,i)=>h`<button key=${i} style=${{'--stagger':Math.min(i*55,330)+'ms'}} onClick=${()=>{setSel(i);setRd(1);setQ(null)}} className="partbtn partsplit"><span className="flex items-center justify-between"><span className="eyebrow">Part ${i+1}</span>${st[i]==='done'&&h`<span className="text-xs" style=${{color:'var(--acc)'}}>✓ Practiced</span>`}${st[i]==='skipped'&&h`<span className="text-xs opacity-60">Skipped</span>`}</span><span className="serif block mt-1.5 opacity-85 line-clamp-2">${p.map(g=>g.t).join(' ')}</span><span className="practag">${st[i]?'Practice again':'Practice'} <span aria-hidden="true">→</span></span></button>`)}</div>
+    ${allDone&&h`<div className="mt-7 text-center"><p className="text-sm opacity-70 mb-3">You've gone through every part.</p>${B('Done',()=>setParty(true),1)}</div>`}</div>`}
+   ${!editParts&&focus&&sel!=null&&q==null&&h`<div><div className="flex gap-1.5 mb-4">${Array.from({length:total},(_,r)=>h`<span key=${r} className="h-1.5 flex-1 rounded-full overflow-hidden" style=${{background:'rgba(255,255,255,.15)'}}>${r<rd&&h`<span className=${'block h-full rounded-full '+(r===rd-1?'barfill':'')} style=${{background:'var(--acc)'}}/>`}</span>`)}</div><div className="eyebrow mb-4">Part ${sel+1} · Round ${rd} of ${total}</div><${Ann} part=${parts[sel]} hint=${!seenEdit} toneView=${toneView} onCycleMood=${openTone} onCyclePause=${cyclePause} ...${markProps}/></div>`}
+   ${!editParts&&focus&&q!=null&&h`<div className="text-center py-8"><svg className="checkdraw mx-auto mb-4" width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="25"/><path d="M17 29l7 7 15-16"/></svg><div className="rise serif text-xl md:text-2xl font-semibold mb-4" style=${{color:'var(--acc)',animationDelay:'.4s'}}>Part ${sel+1} complete</div><div className="serif italic text-2xl md:text-3xl leading-snug mb-8 max-w-xl mx-auto"><${Reveal} text=${'“'+q+'”'} delay=${.6}/></div>${B('Done',partDone,1)}</div>`}
+  </div>
+  ${!editParts&&focus&&sel!=null&&q==null&&!annotate&&h`<div className="practicebar"><button onClick=${nextR} className="qbtn">Skip round</button><button onClick=${skipPart} className="qbtn">Skip part</button>${hasOverrides&&h`<button onClick=${resetCues} title="Put every tone and pause back to automatic" aria-label="Reset all edited tones and pauses to automatic" className=${'qbtn resetbtn resetdesk '+(spin?'spin':'')}><span className="rot" aria-hidden="true">${I.reset}</span>Reset cues<span className="cnt">${Object.keys(overrides).length}</span></button>`}<button onClick=${nextR} className="lux lux-p lux-s ml-auto sm:min-w-[140px]">Done</button></div>`}
+  ${!editParts&&!focus&&!annotate&&h`<div className="startbar"><button onClick=${()=>switchMode(true)} className="lux lux-p lux-s w-full sm:w-auto sm:min-w-[240px]">Start practicing <span aria-hidden="true">→</span></button></div>`}
+  </div>
+  ${annotate&&!editParts&&h`<div className="markbar" role="status" aria-live="polite"><span className="mbico" aria-hidden="true">${I.mark}</span><div className="mbtxt"><b>${markCount?h`<span key=${markCount} className="mbcount bump">${markCount}</span>${markCount===1?' word annotated':' words annotated'}`:'Tap any word to annotate'}</b><span>Choose Highlight or Add note right above the word</span></div><button onClick=${()=>toggleAnnotate(false)} className="mbdone">Done</button></div>`}
+  ${pill&&h`<${WordMicroPill} key=${pill.k} el=${pill.el} w=${pill.w} marked=${!!notes.marks[pill.k]} onHighlight=${pillHighlight} onAddNote=${pillAddNote} onClose=${()=>setPill(null)}/>`}
+  ${pop&&notes.marks[pop.k]&&h`<${WordPop} key=${pop.k} el=${pop.el} m=${notes.marks[pop.k]} onNote=${n=>setNotes(s=>({...s,marks:{...s.marks,[pop.k]:{...s.marks[pop.k],n}}}))} onDrop=${()=>{const k=pop.k;setPop(null);setNotes(s=>{const mk={...s.marks};delete mk[k];return{...s,marks:mk}})}} onClose=${()=>setPop(null)}/>`}
+  <${NotesPanel} open=${annotate} onClose=${()=>toggleAnnotate(false)} notes=${notes} setNotes=${setNotes} hot=${hot} parts=${parts}/>
+  ${pauseFor&&h`<${PauseSheet} key=${pauseFor.id} info=${pauseFor} onPick=${pickPause} onClose=${()=>setPauseFor(null)}/>`}
+  ${toneFor&&h`<${ToneSheet} key=${toneFor.id} info=${toneFor} mode=${mode} L=${L} recent=${myTones} onPick=${pickTone} onClose=${()=>setToneFor(null)}/>`}
+  ${party&&h`<${Celebrate} onAgain=${again} onHome=${onHome}/>`}
+  <div className=${'fixed inset-0 z-50 transition-colors duration-300 '+(tips?'':'pointer-events-none')} onClick=${()=>setTips(false)} style=${{background:tips?'rgba(0,0,0,.5)':'transparent'}}>
+   <aside onClick=${e=>e.stopPropagation()} className="glass absolute right-0 top-0 h-full w-[88vw] max-w-sm p-6 overflow-y-auto transition-transform duration-500" style=${{transform:tips?'none':'translateX(105%)',paddingTop:'max(1.5rem,env(safe-area-inset-top))',color:'var(--ink)'}}>
+    <div className="flex justify-between items-start mb-2"><div><div className="eyebrow">Tips</div><div className="serif text-2xl mt-1">${L}</div></div><button onClick=${()=>setTips(false)} className="iconbtn" aria-label="Close tips">${I.close}</button></div>
+    <${TipsBody} L=${L}/>
+   </aside>
+  </div>
+ </div>`}
+
+function App(){
+ const [th,setTh]=useState(()=>{try{const s=localStorage.getItem('vp-theme');return TH[s]?s:'Lavender Wave'}catch(e){return 'Lavender Wave'}});
+ useEffect(()=>{try{localStorage.setItem('vp-theme',th)}catch(e){}},[th]);
+ const [stack,setStack]=useState(['welcome']),sc=stack[stack.length-1];
+ const [tips,setTips]=useState(false);
+ const [tutorial,setTutorial]=useState(false);
+ const [dir,setDir]=useState('fwd'),[out,setOut]=useState(false);
+ const [mode,setMode]=useState('Speech'),[L,setL]=useState('English'),[txt,setTxt]=useState('');
+ // Custom part splits are remembered for the exact script text (kept when you go back and return unchanged)
+ const [cuts,setCuts]=useState({t:'',s:null});
+ const studioText=txt.trim()?txt:SAMPLES[mode][L];
+ const hist=useRef(true),busy=useRef(false);
+ const swap=(fn,d)=>{busy.current=true;setDir(d);setOut(true);setTimeout(()=>{fn();setOut(false);busy.current=false},220)};
+ useEffect(()=>{try{history.replaceState({vp:0},'')}catch(e){hist.current=false}
+  const onPop=e=>{const i=e.state&&typeof e.state.vp==='number'?e.state.vp:0;swap(()=>setStack(s=>s.slice(0,i+1)),'back')};
+  addEventListener('popstate',onPop);return()=>removeEventListener('popstate',onPop)},[]);
+ const go=next=>{if(busy.current)return;const i=stack.length;swap(()=>setStack(s=>[...s,next]),'fwd');if(hist.current){try{history.pushState({vp:i},'')}catch(e){hist.current=false}}};
+ const back=()=>{if(busy.current||stack.length<2)return;if(hist.current)history.back();else swap(()=>setStack(s=>s.slice(0,-1)),'back')};
+ const home=()=>{const n=stack.length-1;if(busy.current||!n)return;if(hist.current)history.go(-n);else swap(()=>setStack(['welcome']),'back')};
+ const T=TH[th];
+ useEffect(()=>{
+  const setPos=(el,e)=>{const r=el.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;el.style.setProperty('--mx',x+'px');el.style.setProperty('--my',y+'px');el.style.setProperty('--rx',((x/r.width-.5)*2).toFixed(3));el.style.setProperty('--ry',((y/r.height-.5)*2).toFixed(3))};
+  const onMove=e=>{const el=e.target.closest('.lux,.card');if(el)setPos(el,e)};
+  const onOut=e=>{const el=e.target.closest('.lux,.card');if(el&&!el.contains(e.relatedTarget)){el.style.setProperty('--rx','0');el.style.setProperty('--ry','0')}};
+  const onDown=e=>{const el=e.target.closest('.lux,.card');if(!el)return;setPos(el,e);if(e.pointerType!=='mouse'){el.classList.add('spot-on');setTimeout(()=>el.classList.remove('spot-on'),420)}};
+  document.addEventListener('pointermove',onMove,{passive:true});
+  document.addEventListener('pointerout',onOut,{passive:true});
+  document.addEventListener('pointerdown',onDown,{passive:true});
+  return()=>{document.removeEventListener('pointermove',onMove);document.removeEventListener('pointerout',onOut);document.removeEventListener('pointerdown',onDown)};
+ },[]);
+ const pages={
+  welcome:()=>h`<${Welcome} onStart=${()=>go('modes')}/>`,
+  modes:()=>h`<div className="max-w-3xl mx-auto px-5 md:px-8 pt-24 md:pt-32 pb-12">
+   <h2 className="serif text-3xl md:text-5xl font-semibold"><${Reveal} text="Choose your stage"/></h2><p className="rise mt-3 opacity-70" style=${{animationDelay:'.1s'}}>What are you preparing for? Each stage tunes tone & pause detection.</p>
+   <div className="grid sm:grid-cols-2 gap-3 md:gap-4 mt-8">${Object.keys(CARDS).map((k,i)=>h`<${Card} key=${k} k=${k} i=${i} th=${th} onPick=${m=>{if(m!==mode)setTxt('');setMode(m);go('dial')}}/>`)}</div></div>`,
+  dial:()=>h`<div className="max-w-5xl mx-auto px-5 md:px-8 pt-24 md:pt-28 pb-10 min-h-full grid md:grid-cols-2 gap-6 md:gap-12 items-center content-center">
+   <div><h2 className="serif text-3xl md:text-5xl font-semibold"><${Reveal} text="Pick your language"/></h2><p className="rise mt-4 opacity-70 leading-relaxed max-w-sm" style=${{animationDelay:'.25s'}}>Turn the dial by scrolling, dragging, or with the arrow buttons. Tone cues and tips will match your choice.</p></div>
+   <div className="rise" style=${{animationDelay:'.12s'}}><${Dialer} init=${L} onConfirm=${l=>{if(l!==L)setTxt('');setL(l);go('input')}}/></div></div>`,
+  input:()=>h`<${Input} L=${L} mode=${mode} txt=${txt} setTxt=${setTxt} setMode=${setMode} setL=${setL} onDone=${()=>{if(!txt.trim())setTxt(SAMPLES[mode][L]);go('studio')}}/>`,
+  studio:()=>h`<${Studio} L=${L} mode=${mode} text=${studioText} starts=${cuts.t===studioText?cuts.s:null} setStarts=${s=>setCuts({t:studioText,s})} onHome=${home} onEdit=${back} tips=${tips} setTips=${setTips}/>`};
+ return h`<div style=${{'--acc':T.acc,'--acc2':T.acc2,'--ink':T.ink,'--rim':T.rim,'--panel':T.panel,height:'100dvh',color:T.ink}} className="relative overflow-hidden">
+  <${Ambient} th=${th}><${HeroVideo} on=${sc==='welcome'} T=${T}/><//>
+  <${Nav} sc=${sc} canBack=${stack.length>1} onBack=${back} onHome=${home} th=${th} setTh=${setTh} onTips=${sc==='studio'?()=>setTips(true):null} onTutorial=${()=>setTutorial(true)}/>
+  <main key=${sc} className=${'page '+(out?'out-':'in-')+dir}>${pages[sc]()}</main>
+  <${TutorialModal} open=${tutorial} onClose=${()=>setTutorial(false)} onStart=${sc==='welcome'?()=>go('modes'):null}/>
+ </div>`}
+ReactDOM.createRoot(document.getElementById('root')).render(h`<${App}/>`);
+</script></body></html>
