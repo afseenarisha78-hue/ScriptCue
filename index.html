@@ -18,7 +18,8 @@ button,textarea{font-family:inherit}
 .fancy{font-family:var(--serif);font-style:italic;font-weight:500;color:var(--acc);letter-spacing:.01em}
 .practag{display:inline-flex;align-items:center;gap:.3rem;margin-top:.75rem;height:28px;padding:0 .8rem;border-radius:999px;font-size:.78rem;font-weight:500;color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent);border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);transition:background .25s}
 .partbtn:hover .practag{background:color-mix(in srgb,var(--acc) 28%,transparent)}
-html,body,#root{min-height:100%;margin:0;overflow-x:hidden;overscroll-behavior-y:auto;background:#07081a}
+html{min-height:calc(100% + 1px);margin:0;overflow-x:hidden;overscroll-behavior-y:auto;background:#07081a}
+body,#root{min-height:calc(100dvh + 1px);margin:0;overflow-x:hidden;overscroll-behavior-y:auto;background:#07081a}
 button:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 
 /* hero video backdrop (welcome page): Earth -> Bangladesh -> river, plays once then settles into a dim, blurred backdrop */
@@ -40,7 +41,7 @@ button:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px
 @media (prefers-reduced-motion:reduce){.hero,.hero.on,.hero video,.hero-dim,.hero-tint{transition:none}}
 
 /* page transitions */
-.page{position:relative;min-height:100dvh;width:100%}
+.page{position:relative;min-height:calc(100dvh + 1px);width:100%}
 .in-fwd{animation:inR .5s cubic-bezier(.2,.8,.2,1) backwards}
 .in-back{animation:inL .5s cubic-bezier(.2,.8,.2,1) backwards}
 .out-fwd{animation:outL .22s ease-in forwards}
