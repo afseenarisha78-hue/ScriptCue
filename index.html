@@ -18,7 +18,7 @@ button,textarea{font-family:inherit}
 .fancy{font-family:var(--serif);font-style:italic;font-weight:500;color:var(--acc);letter-spacing:.01em}
 .practag{display:inline-flex;align-items:center;gap:.3rem;margin-top:.75rem;height:28px;padding:0 .8rem;border-radius:999px;font-size:.78rem;font-weight:500;color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent);border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);transition:background .25s}
 .partbtn:hover .practag{background:color-mix(in srgb,var(--acc) 28%,transparent)}
-html,body,#root{height:100%;margin:0;overflow:hidden;background:#07081a}
+html,body,#root{min-height:100%;margin:0;overflow-x:hidden;overscroll-behavior-y:auto;background:#07081a}
 button:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 
 /* hero video backdrop (welcome page): Earth -> Bangladesh -> river, plays once then settles into a dim, blurred backdrop */
@@ -40,7 +40,7 @@ button:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px
 @media (prefers-reduced-motion:reduce){.hero,.hero.on,.hero video,.hero-dim,.hero-tint{transition:none}}
 
 /* page transitions */
-.page{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.page{position:relative;min-height:100dvh;width:100%}
 .in-fwd{animation:inR .5s cubic-bezier(.2,.8,.2,1) backwards}
 .in-back{animation:inL .5s cubic-bezier(.2,.8,.2,1) backwards}
 .out-fwd{animation:outL .22s ease-in forwards}
@@ -1351,7 +1351,7 @@ function App(){
  const [cuts,setCuts]=useState({t:'',s:null});
  const studioText=txt.trim()?txt:SAMPLES[mode][L];
  const hist=useRef(true),busy=useRef(false);
- const swap=(fn,d)=>{busy.current=true;setDir(d);setOut(true);setTimeout(()=>{fn();setOut(false);busy.current=false},220)};
+ const swap=(fn,d)=>{busy.current=true;setDir(d);setOut(true);setTimeout(()=>{fn();window.scrollTo(0,0);setOut(false);busy.current=false},220)};
  useEffect(()=>{try{history.replaceState({vp:0},'')}catch(e){hist.current=false}
   const onPop=e=>{const i=e.state&&typeof e.state.vp==='number'?e.state.vp:0;swap(()=>setStack(s=>s.slice(0,i+1)),'back')};
   addEventListener('popstate',onPop);return()=>removeEventListener('popstate',onPop)},[]);
@@ -1379,7 +1379,7 @@ function App(){
    <div className="rise" style=${{animationDelay:'.12s'}}><${Dialer} init=${L} onConfirm=${l=>{if(l!==L)setTxt('');setL(l);go('input')}}/></div></div>`,
   input:()=>h`<${Input} L=${L} mode=${mode} txt=${txt} setTxt=${setTxt} setMode=${setMode} setL=${setL} onDone=${()=>{if(!txt.trim())setTxt(SAMPLES[mode][L]);go('studio')}}/>`,
   studio:()=>h`<${Studio} L=${L} mode=${mode} text=${studioText} starts=${cuts.t===studioText?cuts.s:null} setStarts=${s=>setCuts({t:studioText,s})} onHome=${home} onEdit=${back} tips=${tips} setTips=${setTips}/>`};
- return h`<div style=${{'--acc':T.acc,'--acc2':T.acc2,'--ink':T.ink,'--rim':T.rim,'--panel':T.panel,height:'100dvh',color:T.ink}} className="relative overflow-hidden">
+ return h`<div style=${{'--acc':T.acc,'--acc2':T.acc2,'--ink':T.ink,'--rim':T.rim,'--panel':T.panel,minHeight:'100dvh',color:T.ink}} className="relative">
   <${Ambient} th=${th}><${HeroVideo} on=${sc==='welcome'} T=${T}/><//>
   <${Nav} sc=${sc} canBack=${stack.length>1} onBack=${back} onHome=${home} th=${th} setTh=${setTh} onTips=${sc==='studio'?()=>setTips(true):null} onTutorial=${()=>setTutorial(true)}/>
   <main key=${sc} className=${'page '+(out?'out-':'in-')+dir}>${pages[sc]()}</main>
