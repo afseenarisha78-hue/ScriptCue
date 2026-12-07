@@ -420,6 +420,9 @@ button:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px
 .heroDemo{margin-top:clamp(1.1rem,4.5vh,3.5rem)}
 .demotxt{font-size:clamp(1.05rem,min(4.6vw,2.4vh + .4rem),1.5rem);line-height:1.55}
 @media (max-height:720px){.psline{display:none}}
+.fbpill{position:fixed;left:50%;transform:translateX(-50%);bottom:max(.7rem,env(safe-area-inset-bottom));z-index:30;min-height:34px;padding:0 .95rem;border-radius:999px;font-size:.76rem;letter-spacing:.02em;color:var(--ink);opacity:.72;background:color-mix(in srgb,#0c0d22 55%,transparent);border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:opacity .2s,border-color .2s}
+.fbpill:hover,.fbpill:focus-visible{opacity:1;border-color:color-mix(in srgb,var(--acc) 60%,transparent)}
+.fblink{color:var(--acc);font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
 /* paste page */
 .scriptarea{height:clamp(170px,calc(100dvh - 360px),480px)}
 @media (min-width:768px){.scriptarea{height:clamp(200px,calc(100dvh - 400px),480px)}}
@@ -1064,6 +1067,25 @@ function ResetConfirmModal({open,count,onConfirm,onClose}){
   </div>
  </div>`}
 
+/* Feedback: small pill at the bottom of the welcome page -> card with name, email, Google Form */
+const CONTACT={name:'Arisha Afseen',email:'afseenarisha52@gmail.com',form:'https://docs.google.com/forms/d/e/1FAIpQLSdluDQ8dNPurXPH2TDEEGTqdiq-ThoXrEVhXCC3bkS7BHhiRA/viewform'};
+function FeedbackCard(){
+ const [open,setOpen]=useState(false),[copied,setCopied]=useState(false);
+ useEffect(()=>{if(!open)return;const esc=e=>{if(e.key==='Escape')setOpen(false)};addEventListener('keydown',esc);return()=>removeEventListener('keydown',esc)},[open]);
+ const copy=()=>{try{navigator.clipboard.writeText(CONTACT.email).then(()=>{setCopied(true);setTimeout(()=>setCopied(false),1600)})}catch(e){}};
+ return h`<button type="button" onClick=${()=>setOpen(true)} className="fbpill" aria-haspopup="dialog">Feedback & contact</button>
+ ${open&&h`<div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 md:p-6 fade" style=${{background:'rgba(0,0,0,.62)',backdropFilter:'blur(6px)'}} onClick=${()=>setOpen(false)}>
+  <div role="dialog" aria-modal="true" aria-label="Feedback and contact" onClick=${e=>e.stopPropagation()} className="glass w-full max-w-md rounded-3xl p-6 shadow-2xl" style=${{color:'var(--ink)',background:'color-mix(in srgb,#0c0d22 94%,transparent)',borderColor:'color-mix(in srgb,var(--acc) 35%,rgba(255,255,255,.14))',marginBottom:'env(safe-area-inset-bottom)'}}>
+   <div className="flex items-start justify-between gap-3">
+    <div><div className="eyebrow">Made by</div><h3 className="serif text-2xl font-semibold mt-1">${CONTACT.name}</h3></div>
+    <button onClick=${()=>setOpen(false)} className="iconbtn" aria-label="Close">${I.close}</button>
+   </div>
+   <p className="text-sm opacity-75 mt-3 leading-relaxed">ScriptCue is still growing. If something felt off, or you have an idea, I would love to hear it. Totally optional.</p>
+   <div className="fbrow mt-4"><span className="eyebrow">Email</span><div className="flex items-center gap-2 mt-1.5"><a href=${'mailto:'+CONTACT.email} className="fblink min-w-0">${CONTACT.email}</a><button onClick=${copy} className="qbtn stripbtn flex-none" aria-label="Copy email address">${copied?'Copied':'Copy'}</button></div></div>
+   <div className="mt-5"><a href=${CONTACT.form} target="_blank" rel="noopener noreferrer" className="lux lux-p lux-s w-full justify-center">Give feedback <span aria-hidden="true">→</span></a></div>
+  </div>
+ </div>`}`}
+
 function Welcome({onStart}){
  const top=useRef();
  useEffect(()=>{const el=top.current;if(!el)return;const root=document.documentElement;
@@ -1083,6 +1105,7 @@ function Welcome({onStart}){
    </div>
    <div className="rise heroDemo" style=${{animationDelay:'.5s'}}><${LiveDemo}/><p className="psline text-xs opacity-50 mt-2 italic tracking-wide">${'P.S. It may still make mistakes, because you do too >.<'}</p></div>
   </div>
+  <${FeedbackCard}/>
  </div>`}
 
 const STAGE_CYCLE={
