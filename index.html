@@ -796,6 +796,8 @@ function HeroVideo({on,T}){
   return()=>{clearTimeout(guard);el.removeEventListener('waiting',onWait)}},[]);
  useEffect(()=>{if(!on&&st==='play'){calm();toEnd()}},[on]);
  const tick=e=>{if(!heroDone&&e.target.currentTime>=5)calm()};
+ /* phones: no hero video at all, the themed animated background (same as every other page) shows instead */
+ if(mob)return null;
  return h`<div aria-hidden="true" className=${'hero'+(on?' on':'')+(st==='settled'?' settled':'')} style=${{'--hb0':T.bg[0],'--hb1':T.bg[1]}}>
   ${mob&&h`<img className="hero-fill" src="hero-poster.jpg" alt="" decoding="async"/>`}
   <video ref=${v} className="hero-main" muted playsInline disablePictureInPicture preload="auto" poster="hero-poster.jpg" onTimeUpdate=${tick} onEnded=${calm} onError=${calm}>${mob?h`<source src="hero-m.mp4" type="video/mp4"/>`:''}<source src="hero.mp4" type="video/mp4"/><source src="hero.webm" type="video/webm"/></video>
