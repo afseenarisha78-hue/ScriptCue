@@ -3,6 +3,7 @@
 **A stage-aware, line-by-line script delivery and pacing assistant built for speakers, presenters, debaters, and storytellers.**
 
 **Live App:** [afseenarisha78-hue.github.io/ScriptCue](https://afseenarisha78-hue.github.io/ScriptCue/)  
+**Product Case Study:** [Read the Full Case Study](./CASE_STUDY.md)
 **Share Feedback:** [User Feedback Form](https://forms.gle/f31PjwmhH7b6x3FT6)
 
 ---
