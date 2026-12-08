@@ -6,6 +6,13 @@
 **Product Case Study:** [Read the Full Case Study](./CASE_STUDY.md)  
 **Share Feedback:** [User Feedback Form](https://forms.gle/f31PjwmhH7b6x3FT6)
 
+## Live Desktop Walkthrough
+
+[![ScriptCue Desktop Walkthrough](https://img.youtube.com/vi/cvM1X8cGsrY/maxresdefault.jpg)](https://youtu.be/cvM1X8cGsrY)
+
+> *Click the preview above to watch a full desktop walkthrough—covering stage & language selection, automatic pause/tone detection, part splitting & merging, word annotations, and live rehearsal modes.*
+
+
 ---
 
 ## Why ScriptCue?
